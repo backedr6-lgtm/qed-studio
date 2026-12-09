@@ -1,0 +1,276 @@
+{
+  "id": "custom_livro_n2",
+  "n": "Livro · Nível 2 — Intermediário",
+  "e": "🔧",
+  "c": "#e0a030",
+  "d": "Caderno do livro Lean 4 para Matemáticos: exercícios 13–26 (indução, rintro, by_cases, valor absoluto, absurdo, conjuntos, funções).",
+  "custom": true,
+  "m": [
+    {
+      "id": "livro_ex13",
+      "t": "Ex. 13 · ex13",
+      "xp": 25,
+      "k": "code",
+      "s": "Exercício 13 do Caderno do livro (Nível 2 — Intermediário). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex13` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex13 (n : ℕ) : ∑ i ∈ Finset.range n, (2 * i + 1) = n ^ 2 := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex13 (n : ℕ) : ∑ i ∈ Finset.range n, (2 * i + 1) = n ^ 2 := by\n  induction n with\n  | zero => simp\n  | succ k ih =>\n    rw [Finset.sum_range_succ, ih]\n    ring\n",
+      "req": [
+        "theorem ex13 (n : ℕ) : ∑ i ∈ Finset.range n, (2 * i + 1) = n ^ 2"
+      ],
+      "hints": [
+        "Dica do livro: Indução; `Finset.sum_range_succ`, `ih`, `ring`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex14",
+      "t": "Ex. 14 · ex14",
+      "xp": 25,
+      "k": "code",
+      "s": "Exercício 14 do Caderno do livro (Nível 2 — Intermediário). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex14` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex14 (n : ℕ) : (∑ i ∈ Finset.range n, 2 ^ i) + 1 = 2 ^ n := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex14 (n : ℕ) : (∑ i ∈ Finset.range n, 2 ^ i) + 1 = 2 ^ n := by\n  induction n with\n  | zero => simp\n  | succ k ih =>\n    rw [Finset.sum_range_succ, pow_succ]\n    omega\n",
+      "req": [
+        "theorem ex14 (n : ℕ) : (∑ i ∈ Finset.range n, 2 ^ i) + 1 = 2 ^ n"
+      ],
+      "hints": [
+        "Dica do livro: Indução; no passo, `pow_succ` e `omega`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex15",
+      "t": "Ex. 15 · ex15",
+      "xp": 25,
+      "k": "code",
+      "s": "Exercício 15 do Caderno do livro (Nível 2 — Intermediário). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex15` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex15 (P Q R : Prop) : P ∧ (Q ∨ R) → (P ∧ Q) ∨ (P ∧ R) := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex15 (P Q R : Prop) : P ∧ (Q ∨ R) → (P ∧ Q) ∨ (P ∧ R) := by\n  rintro ⟨hp, hq | hr⟩\n  · exact Or.inl ⟨hp, hq⟩\n  · exact Or.inr ⟨hp, hr⟩\n",
+      "req": [
+        "theorem ex15 (P Q R : Prop) : P ∧ (Q ∨ R) → (P ∧ Q) ∨ (P ∧ R)"
+      ],
+      "hints": [
+        "Dica do livro: `rintro ⟨hp, hq | hr⟩`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex16",
+      "t": "Ex. 16 · ex16",
+      "xp": 25,
+      "k": "code",
+      "s": "Exercício 16 do Caderno do livro (Nível 2 — Intermediário). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex16` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex16 : ∃ x : ℝ, x ^ 2 - 5 * x + 6 = 0 := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex16 : ∃ x : ℝ, x ^ 2 - 5 * x + 6 = 0 := by\n  exact ⟨2, by norm_num⟩\n",
+      "req": [
+        "theorem ex16 : ∃ x : ℝ, x ^ 2 - 5 * x + 6 = 0"
+      ],
+      "hints": [
+        "Dica do livro: Teste x=2; `norm_num`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex17",
+      "t": "Ex. 17 · ex17",
+      "xp": 25,
+      "k": "code",
+      "s": "Exercício 17 do Caderno do livro (Nível 2 — Intermediário). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex17` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex17 (x : ℝ) (h : |x - 3| < 2) : 1 < x := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex17 (x : ℝ) (h : |x - 3| < 2) : 1 < x := by\n  have h1 := (abs_lt.mp h).1   -- h1 : -2 < x - 3\n  linarith\n",
+      "req": [
+        "theorem ex17 (x : ℝ) (h : |x - 3| < 2) : 1 < x"
+      ],
+      "hints": [
+        "Dica do livro: `abs_lt.mp`, depois `linarith`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex18",
+      "t": "Ex. 18 · ex18",
+      "xp": 25,
+      "k": "code",
+      "s": "Exercício 18 do Caderno do livro (Nível 2 — Intermediário). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex18` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex18 (x : ℝ) : |x| = x ∨ |x| = -x := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex18 (x : ℝ) : |x| = x ∨ |x| = -x := by\n  by_cases h : 0 ≤ x\n  · left\n    exact abs_of_nonneg h\n  · right\n    exact abs_of_neg (not_le.mp h)\n",
+      "req": [
+        "theorem ex18 (x : ℝ) : |x| = x ∨ |x| = -x"
+      ],
+      "hints": [
+        "Dica do livro: `by_cases h : 0 ≤ x`; `abs_of_nonneg`/`abs_of_neg`; `not_le`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex19",
+      "t": "Ex. 19 · ex19",
+      "xp": 25,
+      "k": "code",
+      "s": "Exercício 19 do Caderno do livro (Nível 2 — Intermediário). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex19` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex19 (a b : ℝ) (h : ∀ ε > 0, a ≤ b + ε) : a ≤ b := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex19 (a b : ℝ) (h : ∀ ε > 0, a ≤ b + ε) : a ≤ b := by\n  by_contra hlt\n  push Not at hlt\n  have h2 := h ((a - b) / 2) (by linarith)\n  linarith\n",
+      "req": [
+        "theorem ex19 (a b : ℝ) (h : ∀ ε > 0, a ≤ b + ε) : a ≤ b"
+      ],
+      "hints": [
+        "Dica do livro: Por absurdo, ε=(a-b)/2.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex20",
+      "t": "Ex. 20 · ex20",
+      "xp": 25,
+      "k": "code",
+      "s": "Exercício 20 do Caderno do livro (Nível 2 — Intermediário). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex20` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex20 (A B C : Set ℕ) : A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C) := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex20 (A B C : Set ℕ) : A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C) := by\n  rintro x ⟨hA, hB | hC⟩\n  · exact Or.inl ⟨hA, hB⟩\n  · exact Or.inr ⟨hA, hC⟩\n",
+      "req": [
+        "theorem ex20 (A B C : Set ℕ) : A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C)"
+      ],
+      "hints": [
+        "Dica do livro: `rintro x ⟨hA, hB | hC⟩`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex21",
+      "t": "Ex. 21 · ex21",
+      "xp": 25,
+      "k": "code",
+      "s": "Exercício 21 do Caderno do livro (Nível 2 — Intermediário). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex21` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex21 (A B : Set ℕ) : A ∪ B = B ∪ A := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex21 (A B : Set ℕ) : A ∪ B = B ∪ A := by\n  ext x\n  constructor\n  · rintro (h | h)\n    · exact Or.inr h\n    · exact Or.inl h\n  · rintro (h | h)\n    · exact Or.inr h\n    · exact Or.inl h\n",
+      "req": [
+        "theorem ex21 (A B : Set ℕ) : A ∪ B = B ∪ A"
+      ],
+      "hints": [
+        "Dica do livro: `ext x`, `constructor`, `rintro (h | h)`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex22",
+      "t": "Ex. 22 · ex22",
+      "xp": 25,
+      "k": "code",
+      "s": "Exercício 22 do Caderno do livro (Nível 2 — Intermediário). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex22` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex22 : {x : ℝ | 0 < x} ⊆ {x : ℝ | 0 ≤ x} := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex22 : {x : ℝ | 0 < x} ⊆ {x : ℝ | 0 ≤ x} := by\n  intro x hx\n  have h : (0 : ℝ) < x := hx\n  show (0 : ℝ) ≤ x\n  linarith\n",
+      "req": [
+        "theorem ex22 : {x : ℝ | 0 < x} ⊆ {x : ℝ | 0 ≤ x}"
+      ],
+      "hints": [
+        "Dica do livro: `have h : (0:ℝ) < x := hx`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex23",
+      "t": "Ex. 23 · ex23",
+      "xp": 25,
+      "k": "code",
+      "s": "Exercício 23 do Caderno do livro (Nível 2 — Intermediário). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex23` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex23 (f g : ℕ → ℕ) (hf : Function.Injective f) (hg : Function.Injective g) :\n    Function.Injective (g ∘ f) := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex23 (f g : ℕ → ℕ) (hf : Function.Injective f) (hg : Function.Injective g) :\n    Function.Injective (g ∘ f) := by\n  intro a b h\n  apply hf\n  apply hg\n  exact h\n",
+      "req": [
+        "theorem ex23 (f g : ℕ → ℕ) (hf : Function.Injective f) (hg : Function.Injective g) : Function.Injective (g ∘ f)"
+      ],
+      "hints": [
+        "Dica do livro: `intro a b h`, `apply hf`, `apply hg`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex24",
+      "t": "Ex. 24 · ex24",
+      "xp": 25,
+      "k": "code",
+      "s": "Exercício 24 do Caderno do livro (Nível 2 — Intermediário). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex24` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex24 (f : ℕ → ℕ) (A B : Set ℕ) (h : A ⊆ B) : f '' A ⊆ f '' B := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex24 (f : ℕ → ℕ) (A B : Set ℕ) (h : A ⊆ B) : f '' A ⊆ f '' B := by\n  rintro y ⟨x, hx, rfl⟩\n  exact ⟨x, h hx, rfl⟩\n",
+      "req": [
+        "theorem ex24 (f : ℕ → ℕ) (A B : Set ℕ) (h : A ⊆ B) : f '' A ⊆ f '' B"
+      ],
+      "hints": [
+        "Dica do livro: `rintro y ⟨x, hx, rfl⟩`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex25",
+      "t": "Ex. 25 · ex25",
+      "xp": 25,
+      "k": "code",
+      "s": "Exercício 25 do Caderno do livro (Nível 2 — Intermediário). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex25` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex25 : Function.Injective (fun x : ℝ => 2 * x + 1) := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex25 : Function.Injective (fun x : ℝ => 2 * x + 1) := by\n  intro a b h\n  have h' : 2 * a + 1 = 2 * b + 1 := h\n  linarith\n",
+      "req": [
+        "theorem ex25 : Function.Injective (fun x : ℝ => 2 * x + 1)"
+      ],
+      "hints": [
+        "Dica do livro: Explicite `h` com `have`; `linarith`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex26",
+      "t": "Ex. 26 · ex26",
+      "xp": 25,
+      "k": "code",
+      "s": "Exercício 26 do Caderno do livro (Nível 2 — Intermediário). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex26` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex26 : Function.Surjective (fun x : ℝ => 2 * x + 1) := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex26 : Function.Surjective (fun x : ℝ => 2 * x + 1) := by\n  intro y\n  refine ⟨(y - 1) / 2, ?_⟩\n  show 2 * ((y - 1) / 2) + 1 = y\n  ring\n",
+      "req": [
+        "theorem ex26 : Function.Surjective (fun x : ℝ => 2 * x + 1)"
+      ],
+      "hints": [
+        "Dica do livro: Pré-imagem de y: (y-1)/2.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    }
+  ]
+}

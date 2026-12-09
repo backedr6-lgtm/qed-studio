@@ -1,0 +1,276 @@
+{
+  "id": "custom_livro_n3",
+  "n": "Livro · Nível 3 — Análise e espaços normados",
+  "e": "📐",
+  "c": "#5b8def",
+  "d": "Caderno do livro Lean 4 para Matemáticos: exercícios 27–40 (ε-δ, ε-N, normas, derivadas).",
+  "custom": true,
+  "m": [
+    {
+      "id": "livro_ex27",
+      "t": "Ex. 27 · ex27",
+      "xp": 30,
+      "k": "code",
+      "s": "Exercício 27 do Caderno do livro (Nível 3 — Análise e espaços normados). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex27` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\n/-- Continuidade no ponto `a`, no estilo ε-δ (Aula 13). -/\ndef ContinuaEm (f : ℝ → ℝ) (a : ℝ) : Prop :=\n  ∀ ε > 0, ∃ δ > 0, ∀ x, |x - a| < δ → |f x - f a| < ε\n\ntheorem ex27 (a : ℝ) : ContinuaEm (fun x => 2 * x) a := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\n/-- Continuidade no ponto `a`, no estilo ε-δ (Aula 13). -/\ndef ContinuaEm (f : ℝ → ℝ) (a : ℝ) : Prop :=\n  ∀ ε > 0, ∃ δ > 0, ∀ x, |x - a| < δ → |f x - f a| < ε\n\ntheorem ex27 (a : ℝ) : ContinuaEm (fun x => 2 * x) a := by\n  intro ε hε\n  refine ⟨ε / 2, half_pos hε, ?_⟩\n  intro x hx\n  show |2 * x - 2 * a| < ε\n  obtain ⟨h1, h2⟩ := abs_lt.mp hx\n  apply abs_lt.mpr\n  constructor <;> linarith\n",
+      "req": [
+        "theorem ex27 (a : ℝ) : ContinuaEm (fun x => 2 * x) a"
+      ],
+      "hints": [
+        "Dica do livro: δ=ε/2; `abs_lt` nos dois sentidos; `constructor <;> linarith`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex28",
+      "t": "Ex. 28 · ex28",
+      "xp": 30,
+      "k": "code",
+      "s": "Exercício 28 do Caderno do livro (Nível 3 — Análise e espaços normados). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex28` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\n/-- Continuidade no ponto `a`, no estilo ε-δ (Aula 13). -/\ndef ContinuaEm (f : ℝ → ℝ) (a : ℝ) : Prop :=\n  ∀ ε > 0, ∃ δ > 0, ∀ x, |x - a| < δ → |f x - f a| < ε\n\ntheorem ex28 (a : ℝ) : ContinuaEm (fun x => x ^ 2) a := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\n/-- Continuidade no ponto `a`, no estilo ε-δ (Aula 13). -/\ndef ContinuaEm (f : ℝ → ℝ) (a : ℝ) : Prop :=\n  ∀ ε > 0, ∃ δ > 0, ∀ x, |x - a| < δ → |f x - f a| < ε\n\ntheorem ex28 (a : ℝ) : ContinuaEm (fun x => x ^ 2) a := by\n  intro ε hε\n  have hA : 0 < 2 * |a| + 1 := by positivity\n  refine ⟨min 1 (ε / (2 * |a| + 1)), lt_min one_pos (div_pos hε hA), ?_⟩\n  intro x hx\n  have h1 : |x - a| < 1 := lt_of_lt_of_le hx (min_le_left _ _)\n  have h2 : |x - a| < ε / (2 * |a| + 1) := lt_of_lt_of_le hx (min_le_right _ _)\n  have h3 : |x + a| ≤ 2 * |a| + 1 := by\n    obtain ⟨l1, r1⟩ := abs_lt.mp h1\n    have ha1 := le_abs_self a\n    have ha2 := neg_abs_le a\n    exact abs_le.mpr ⟨by linarith, by linarith⟩\n  show |x ^ 2 - a ^ 2| < ε\n  calc |x ^ 2 - a ^ 2| = |x - a| * |x + a| := by rw [← abs_mul]; congr 1; ring\n    _ ≤ |x - a| * (2 * |a| + 1) := mul_le_mul_of_nonneg_left h3 (abs_nonneg _)\n    _ < ε / (2 * |a| + 1) * (2 * |a| + 1) := mul_lt_mul_of_pos_right h2 hA\n    _ = ε := by field_simp\n",
+      "req": [
+        "theorem ex28 (a : ℝ) : ContinuaEm (fun x => x ^ 2) a"
+      ],
+      "hints": [
+        "Dica do livro: δ=min(1,ε/(2|a|+1)); |x^2-a^2|=|x-a| |x+a| e |x+a|≤ 2|a|+1.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex29",
+      "t": "Ex. 29 · ex29",
+      "xp": 30,
+      "k": "code",
+      "s": "Exercício 29 do Caderno do livro (Nível 3 — Análise e espaços normados). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex29` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\n/-- Convergência de sequências, no estilo ε-N (Aula 12). -/\ndef Converge (u : ℕ → ℝ) (L : ℝ) : Prop :=\n  ∀ ε > 0, ∃ N : ℕ, ∀ n ≥ N, |u n - L| < ε\n\ntheorem ex29 {u : ℕ → ℝ} {a : ℝ} (hu : Converge u a) :\n    Converge (fun n => 2 * u n) (2 * a) := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\n/-- Convergência de sequências, no estilo ε-N (Aula 12). -/\ndef Converge (u : ℕ → ℝ) (L : ℝ) : Prop :=\n  ∀ ε > 0, ∃ N : ℕ, ∀ n ≥ N, |u n - L| < ε\n\ntheorem ex29 {u : ℕ → ℝ} {a : ℝ} (hu : Converge u a) :\n    Converge (fun n => 2 * u n) (2 * a) := by\n  intro ε hε\n  obtain ⟨N, h⟩ := hu (ε / 2) (half_pos hε)\n  refine ⟨N, fun n hn => ?_⟩\n  obtain ⟨h1, h2⟩ := abs_lt.mp (h n hn)\n  show |2 * u n - 2 * a| < ε\n  apply abs_lt.mpr\n  constructor <;> linarith\n",
+      "req": [
+        "theorem ex29 {u : ℕ → ℝ} {a : ℝ} (hu : Converge u a) : Converge (fun n => 2 * u n) (2 * a)"
+      ],
+      "hints": [
+        "Dica do livro: Tolerância ε/2 para u; mesmo esquema do 27.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex30",
+      "t": "Ex. 30 · ex30",
+      "xp": 30,
+      "k": "code",
+      "s": "Exercício 30 do Caderno do livro (Nível 3 — Análise e espaços normados). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex30` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\n/-- Convergência de sequências, no estilo ε-N (Aula 12). -/\ndef Converge (u : ℕ → ℝ) (L : ℝ) : Prop :=\n  ∀ ε > 0, ∃ N : ℕ, ∀ n ≥ N, |u n - L| < ε\n\ntheorem ex30 {u v : ℕ → ℝ} {a b : ℝ} (hu : Converge u a) (hv : Converge v b) :\n    Converge (fun n => u n + v n) (a + b) := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\n/-- Convergência de sequências, no estilo ε-N (Aula 12). -/\ndef Converge (u : ℕ → ℝ) (L : ℝ) : Prop :=\n  ∀ ε > 0, ∃ N : ℕ, ∀ n ≥ N, |u n - L| < ε\n\ntheorem ex30 {u v : ℕ → ℝ} {a b : ℝ} (hu : Converge u a) (hv : Converge v b) :\n    Converge (fun n => u n + v n) (a + b) := by\n  intro ε hε\n  obtain ⟨N₁, h₁⟩ := hu (ε / 2) (half_pos hε)\n  obtain ⟨N₂, h₂⟩ := hv (ε / 2) (half_pos hε)\n  refine ⟨max N₁ N₂, ?_⟩\n  intro n hn\n  have hn₁ : n ≥ N₁ := le_trans (le_max_left N₁ N₂) hn\n  have hn₂ : n ≥ N₂ := le_trans (le_max_right N₁ N₂) hn\n  obtain ⟨e₁l, e₁r⟩ := abs_lt.mp (h₁ n hn₁)\n  obtain ⟨e₂l, e₂r⟩ := abs_lt.mp (h₂ n hn₂)\n  show |u n + v n - (a + b)| < ε\n  apply abs_lt.mpr\n  constructor <;> linarith\n",
+      "req": [
+        "theorem ex30 {u v : ℕ → ℝ} {a b : ℝ} (hu : Converge u a) (hv : Converge v b) : Converge (fun n => u n + v n) (a + b)"
+      ],
+      "hints": [
+        "Dica do livro: É o Esqueleto guiado 1 (Aula 12), agora sem roteiro.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex31",
+      "t": "Ex. 31 · ex31",
+      "xp": 30,
+      "k": "code",
+      "s": "Exercício 31 do Caderno do livro (Nível 3 — Análise e espaços normados). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex31` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\n/-- Convergência de sequências, no estilo ε-N (Aula 12). -/\ndef Converge (u : ℕ → ℝ) (L : ℝ) : Prop :=\n  ∀ ε > 0, ∃ N : ℕ, ∀ n ≥ N, |u n - L| < ε\n\ntheorem ex31 : Converge (fun n : ℕ => 1 / ((n : ℝ) + 1)) 0 := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\n/-- Convergência de sequências, no estilo ε-N (Aula 12). -/\ndef Converge (u : ℕ → ℝ) (L : ℝ) : Prop :=\n  ∀ ε > 0, ∃ N : ℕ, ∀ n ≥ N, |u n - L| < ε\n\ntheorem ex31 : Converge (fun n : ℕ => 1 / ((n : ℝ) + 1)) 0 := by\n  intro ε hε\n  obtain ⟨N, hN⟩ := exists_nat_gt (1 / ε)\n  refine ⟨N, fun n hn => ?_⟩\n  have hn' : (N : ℝ) ≤ n := by exact_mod_cast hn\n  have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity\n  have hu : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity\n  have h1 : 1 / ε < (n : ℝ) + 1 := by linarith\n  have key : 1 < ((n : ℝ) + 1) * ε := (div_lt_iff₀ hε).mp h1\n  show |1 / ((n : ℝ) + 1) - 0| < ε\n  rw [sub_zero, abs_of_pos hu, div_lt_iff₀ hpos]\n  linarith\n",
+      "req": [
+        "theorem ex31 : Converge (fun n : ℕ => 1 / ((n : ℝ) + 1)) 0"
+      ],
+      "hints": [
+        "Dica do livro: `exists_nat_gt (1 / ε)`; converta `N ≤ n` para `ℝ`; `div_lt_iff₀`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex32",
+      "t": "Ex. 32 · ex32",
+      "xp": 30,
+      "k": "code",
+      "s": "Exercício 32 do Caderno do livro (Nível 3 — Análise e espaços normados). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex32` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\n/-- Convergência de sequências, no estilo ε-N (Aula 12). -/\ndef Converge (u : ℕ → ℝ) (L : ℝ) : Prop :=\n  ∀ ε > 0, ∃ N : ℕ, ∀ n ≥ N, |u n - L| < ε\n\ntheorem ex32 {u : ℕ → ℝ} {a b : ℝ} (ha : Converge u a) (hb : Converge u b) :\n    a = b := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\n/-- Convergência de sequências, no estilo ε-N (Aula 12). -/\ndef Converge (u : ℕ → ℝ) (L : ℝ) : Prop :=\n  ∀ ε > 0, ∃ N : ℕ, ∀ n ≥ N, |u n - L| < ε\n\ntheorem ex32 {u : ℕ → ℝ} {a b : ℝ} (ha : Converge u a) (hb : Converge u b) :\n    a = b := by\n  by_contra hab\n  rcases lt_or_gt_of_ne hab with h | h\n  · obtain ⟨N₁, h₁⟩ := ha ((b - a) / 2) (by linarith)\n    obtain ⟨N₂, h₂⟩ := hb ((b - a) / 2) (by linarith)\n    obtain ⟨e₁, e₂⟩ := abs_lt.mp (h₁ (max N₁ N₂) (le_max_left N₁ N₂))\n    obtain ⟨e₃, e₄⟩ := abs_lt.mp (h₂ (max N₁ N₂) (le_max_right N₁ N₂))\n    linarith\n  · obtain ⟨N₁, h₁⟩ := ha ((a - b) / 2) (by linarith)\n    obtain ⟨N₂, h₂⟩ := hb ((a - b) / 2) (by linarith)\n    obtain ⟨e₁, e₂⟩ := abs_lt.mp (h₁ (max N₁ N₂) (le_max_left N₁ N₂))\n    obtain ⟨e₃, e₄⟩ := abs_lt.mp (h₂ (max N₁ N₂) (le_max_right N₁ N₂))\n    linarith\n",
+      "req": [
+        "theorem ex32 {u : ℕ → ℝ} {a b : ℝ} (ha : Converge u a) (hb : Converge u b) : a = b"
+      ],
+      "hints": [
+        "Dica do livro: Por absurdo; `lt_or_gt_of_ne`; tolerância |a-b|/2 escrita como `(b - a) / 2`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex33",
+      "t": "Ex. 33 · ex33",
+      "xp": 30,
+      "k": "code",
+      "s": "Exercício 33 do Caderno do livro (Nível 3 — Análise e espaços normados). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex33` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\nabbrev R3 := EuclideanSpace ℝ (Fin 3)\n\ntheorem ex33 (v w : R3) : ‖v - w‖ = ‖w - v‖ := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\nabbrev R3 := EuclideanSpace ℝ (Fin 3)\n\ntheorem ex33 (v w : R3) : ‖v - w‖ = ‖w - v‖ := by\n  exact norm_sub_rev v w\n",
+      "req": [
+        "theorem ex33 (v w : R3) : ‖v - w‖ = ‖w - v‖"
+      ],
+      "hints": [
+        "Dica do livro: Procure com `exact?`: simetria da norma da diferença.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex34",
+      "t": "Ex. 34 · ex34",
+      "xp": 30,
+      "k": "code",
+      "s": "Exercício 34 do Caderno do livro (Nível 3 — Análise e espaços normados). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex34` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\nabbrev R2 := EuclideanSpace ℝ (Fin 2)\n\ntheorem ex34 (x y : R2) : ‖x‖ - ‖y‖ ≤ ‖x - y‖ := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\nabbrev R2 := EuclideanSpace ℝ (Fin 2)\n\ntheorem ex34 (x y : R2) : ‖x‖ - ‖y‖ ≤ ‖x - y‖ := by\n  have h : ‖x‖ ≤ ‖x - y‖ + ‖y‖ := by\n    calc ‖x‖ = ‖(x - y) + y‖ := by rw [sub_add_cancel]\n      _ ≤ ‖x - y‖ + ‖y‖ := norm_add_le _ _\n  linarith\n",
+      "req": [
+        "theorem ex34 (x y : R2) : ‖x‖ - ‖y‖ ≤ ‖x - y‖"
+      ],
+      "hints": [
+        "Dica do livro: `have` + `calc`: \\|x\\|=\\|(x-y)+y\\|≤\\|x-y\\|+\\|y\\|.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex35",
+      "t": "Ex. 35 · ex35",
+      "xp": 30,
+      "k": "code",
+      "s": "Exercício 35 do Caderno do livro (Nível 3 — Análise e espaços normados). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex35` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\nabbrev R2 := EuclideanSpace ℝ (Fin 2)\n\ntheorem ex35 (x y : R2) : |‖x‖ - ‖y‖| ≤ ‖x - y‖ := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\nabbrev R2 := EuclideanSpace ℝ (Fin 2)\n\ntheorem ex35 (x y : R2) : |‖x‖ - ‖y‖| ≤ ‖x - y‖ := by\n  rw [abs_le]\n  constructor\n  · have h := norm_sub_norm_le y x\n    rw [norm_sub_rev] at h\n    linarith\n  · have h := norm_sub_norm_le x y\n    linarith\n",
+      "req": [
+        "theorem ex35 (x y : R2) : |‖x‖ - ‖y‖| ≤ ‖x - y‖"
+      ],
+      "hints": [
+        "Dica do livro: `abs_le`; `norm_sub_norm_le` e `norm_sub_rev`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex36",
+      "t": "Ex. 36 · ex36",
+      "xp": 30,
+      "k": "code",
+      "s": "Exercício 36 do Caderno do livro (Nível 3 — Análise e espaços normados). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex36` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\nabbrev R3 := EuclideanSpace ℝ (Fin 3)\n\ntheorem ex36 : (WithLp.toLp 2 ![(1 : ℝ), 2, 3] : R3) 1 = 2 := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\nabbrev R3 := EuclideanSpace ℝ (Fin 3)\n\ntheorem ex36 : (WithLp.toLp 2 ![(1 : ℝ), 2, 3] : R3) 1 = 2 := by\n  simp\n",
+      "req": [
+        "theorem ex36 : (WithLp.toLp 2 ![(1 : ℝ), 2, 3] : R3) 1 = 2"
+      ],
+      "hints": [
+        "Dica do livro: `simp`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex37",
+      "t": "Ex. 37 · ex37",
+      "xp": 30,
+      "k": "code",
+      "s": "Exercício 37 do Caderno do livro (Nível 3 — Análise e espaços normados). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex37` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex37 (f g : ℝ → ℝ) (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) :\n    Differentiable ℝ (fun x => f x * g x + 1) := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex37 (f g : ℝ → ℝ) (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) :\n    Differentiable ℝ (fun x => f x * g x + 1) := by\n  exact (hf.mul hg).add_const 1\n",
+      "req": [
+        "theorem ex37 (f g : ℝ → ℝ) (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) : Differentiable ℝ (fun x => f x * g x + 1)"
+      ],
+      "hints": [
+        "Dica do livro: `Differentiable.mul`, `.add_const`, ou `fun_prop`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex38",
+      "t": "Ex. 38 · ex38",
+      "xp": 30,
+      "k": "code",
+      "s": "Exercício 38 do Caderno do livro (Nível 3 — Análise e espaços normados). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex38` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex38 (x : ℝ) :\n    deriv (fun t => Real.sin t * Real.cos t) x = Real.cos x ^ 2 - Real.sin x ^ 2 := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex38 (x : ℝ) :\n    deriv (fun t => Real.sin t * Real.cos t) x = Real.cos x ^ 2 - Real.sin x ^ 2 := by\n  have h := ((Real.hasDerivAt_sin x).mul (Real.hasDerivAt_cos x)).deriv\n  exact h.trans (by ring)\n",
+      "req": [
+        "theorem ex38 (x : ℝ) : deriv (fun t => Real.sin t * Real.cos t) x = Real.cos x ^ 2 - Real.sin x ^ 2"
+      ],
+      "hints": [
+        "Dica do livro: Regra do produto com `Real.hasDerivAt_sin`/`cos`; `.deriv`; `ring`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex39",
+      "t": "Ex. 39 · ex39",
+      "xp": 30,
+      "k": "code",
+      "s": "Exercício 39 do Caderno do livro (Nível 3 — Análise e espaços normados). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex39` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex39 {X : Type*} [MetricSpace X] (x : X) (r s : ℝ) (h : r ≤ s) :\n    Metric.ball x r ⊆ Metric.ball x s := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex39 {X : Type*} [MetricSpace X] (x : X) (r s : ℝ) (h : r ≤ s) :\n    Metric.ball x r ⊆ Metric.ball x s := by\n  intro y hy\n  rw [Metric.mem_ball] at hy ⊢\n  linarith\n",
+      "req": [
+        "theorem ex39 {X : Type*} [MetricSpace X] (x : X) (r s : ℝ) (h : r ≤ s) : Metric.ball x r ⊆ Metric.ball x s"
+      ],
+      "hints": [
+        "Dica do livro: `Metric.mem_ball` e `linarith`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex40",
+      "t": "Ex. 40 · ex40",
+      "xp": 30,
+      "k": "code",
+      "s": "Exercício 40 do Caderno do livro (Nível 3 — Análise e espaços normados). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex40` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\nabbrev R2 := EuclideanSpace ℝ (Fin 2)\n\ntheorem ex40 (x y : R2) : dist x y = ‖y - x‖ := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\nabbrev R2 := EuclideanSpace ℝ (Fin 2)\n\ntheorem ex40 (x y : R2) : dist x y = ‖y - x‖ := by\n  rw [dist_eq_norm, norm_sub_rev]\n",
+      "req": [
+        "theorem ex40 (x y : R2) : dist x y = ‖y - x‖"
+      ],
+      "hints": [
+        "Dica do livro: `dist_eq_norm` e `norm_sub_rev`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    }
+  ]
+}

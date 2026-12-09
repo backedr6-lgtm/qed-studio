@@ -1,0 +1,238 @@
+{
+  "id": "custom_livro_n1",
+  "n": "Livro · Nível 1 — Iniciante",
+  "e": "🌱",
+  "c": "#4caf7d",
+  "d": "Caderno do livro Lean 4 para Matemáticos: exercícios 1–12 (rw, ring, calc, norm_cast, linarith, intro, exact).",
+  "custom": true,
+  "m": [
+    {
+      "id": "livro_ex01",
+      "t": "Ex. 01 · ex01",
+      "xp": 20,
+      "k": "code",
+      "s": "Exercício 1 do Caderno do livro (Nível 1 — Iniciante). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex01` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex01 (x y : ℝ) (h : x = y + 1) : x ^ 2 = (y + 1) ^ 2 := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex01 (x y : ℝ) (h : x = y + 1) : x ^ 2 = (y + 1) ^ 2 := by\n  rw [h]\n",
+      "req": [
+        "theorem ex01 (x y : ℝ) (h : x = y + 1) : x ^ 2 = (y + 1) ^ 2"
+      ],
+      "hints": [
+        "Dica do livro: Há uma igualdade `x = …`: uma tática.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex02",
+      "t": "Ex. 02 · ex02",
+      "xp": 20,
+      "k": "code",
+      "s": "Exercício 2 do Caderno do livro (Nível 1 — Iniciante). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex02` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex02 (a b : ℝ) : (a - b) ^ 2 = a ^ 2 - 2 * a * b + b ^ 2 := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex02 (a b : ℝ) : (a - b) ^ 2 = a ^ 2 - 2 * a * b + b ^ 2 := by\n  ring\n",
+      "req": [
+        "theorem ex02 (a b : ℝ) : (a - b) ^ 2 = a ^ 2 - 2 * a * b + b ^ 2"
+      ],
+      "hints": [
+        "Dica do livro: Identidade polinomial pura.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex03",
+      "t": "Ex. 03 · ex03",
+      "xp": 20,
+      "k": "code",
+      "s": "Exercício 3 do Caderno do livro (Nível 1 — Iniciante). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex03` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex03 (x y : ℝ) (h₁ : x < y) (h₂ : y ≤ 3) : x < 3 := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex03 (x y : ℝ) (h₁ : x < y) (h₂ : y ≤ 3) : x < 3 := by\n  linarith\n",
+      "req": [
+        "theorem ex03 (x y : ℝ) (h₁ : x < y) (h₂ : y ≤ 3) : x < 3"
+      ],
+      "hints": [
+        "Dica do livro: Combinação linear das hipóteses.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex04",
+      "t": "Ex. 04 · ex04",
+      "xp": 20,
+      "k": "code",
+      "s": "Exercício 4 do Caderno do livro (Nível 1 — Iniciante). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex04` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex04 (P Q R : Prop) (h : P → Q → R) (hq : Q) : P → R := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex04 (P Q R : Prop) (h : P → Q → R) (hq : Q) : P → R := by\n  intro hp\n  exact h hp hq\n",
+      "req": [
+        "theorem ex04 (P Q R : Prop) (h : P → Q → R) (hq : Q) : P → R"
+      ],
+      "hints": [
+        "Dica do livro: `intro hp`; `h` com dois argumentos.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex05",
+      "t": "Ex. 05 · ex05",
+      "xp": 20,
+      "k": "code",
+      "s": "Exercício 5 do Caderno do livro (Nível 1 — Iniciante). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex05` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex05 (A B : Set ℕ) : A ∩ B ⊆ B := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex05 (A B : Set ℕ) : A ∩ B ⊆ B := by\n  intro x hx\n  exact hx.2\n",
+      "req": [
+        "theorem ex05 (A B : Set ℕ) : A ∩ B ⊆ B"
+      ],
+      "hints": [
+        "Dica do livro: `intro x hx`; `hx` é um par.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex06",
+      "t": "Ex. 06 · ex06",
+      "xp": 20,
+      "k": "code",
+      "s": "Exercício 6 do Caderno do livro (Nível 1 — Iniciante). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex06` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex06 (a b c d : ℝ) (h₁ : a < b) (h₂ : b ≤ c) (h₃ : c = d) : a < d := by\n  sorry   -- use calc\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex06 (a b c d : ℝ) (h₁ : a < b) (h₂ : b ≤ c) (h₃ : c = d) : a < d := by\n  calc a < b := h₁\n    _ ≤ c := h₂\n    _ = d := h₃\n",
+      "req": [
+        "theorem ex06 (a b c d : ℝ) (h₁ : a < b) (h₂ : b ≤ c) (h₃ : c = d) : a < d"
+      ],
+      "hints": [
+        "Dica do livro: Três linhas: `<`, `≤`, `=`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex07",
+      "t": "Ex. 07 · ex07",
+      "xp": 20,
+      "k": "code",
+      "s": "Exercício 7 do Caderno do livro (Nível 1 — Iniciante). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex07` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex07 (n : ℕ) : (n : ℝ) + 1 = ((n + 1 : ℕ) : ℝ) := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex07 (n : ℕ) : (n : ℝ) + 1 = ((n + 1 : ℕ) : ℝ) := by\n  norm_cast\n",
+      "req": [
+        "theorem ex07 (n : ℕ) : (n : ℝ) + 1 = ((n + 1 : ℕ) : ℝ)"
+      ],
+      "hints": [
+        "Dica do livro: Mesmo fato em dois tipos: `norm_cast`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex08",
+      "t": "Ex. 08 · ex08",
+      "xp": 20,
+      "k": "code",
+      "s": "Exercício 8 do Caderno do livro (Nível 1 — Iniciante). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex08` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex08 (P Q : Prop) (hq : Q) : P → Q := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex08 (P Q : Prop) (hq : Q) : P → Q := by\n  intro _\n  exact hq\n",
+      "req": [
+        "theorem ex08 (P Q : Prop) (hq : Q) : P → Q"
+      ],
+      "hints": [
+        "Dica do livro: `intro`, depois `exact`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex09",
+      "t": "Ex. 09 · ex09",
+      "xp": 20,
+      "k": "code",
+      "s": "Exercício 9 do Caderno do livro (Nível 1 — Iniciante). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex09` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex09 (x : ℝ) (h : 2 * x + 1 = 7) : x = 3 := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex09 (x : ℝ) (h : 2 * x + 1 = 7) : x = 3 := by\n  linarith\n",
+      "req": [
+        "theorem ex09 (x : ℝ) (h : 2 * x + 1 = 7) : x = 3"
+      ],
+      "hints": [
+        "Dica do livro: Equação linear: `linarith`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex10",
+      "t": "Ex. 10 · ex10",
+      "xp": 20,
+      "k": "code",
+      "s": "Exercício 10 do Caderno do livro (Nível 1 — Iniciante). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex10` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex10 (a b : ℝ) (hab : a = b) : a + 1 = b + 1 := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex10 (a b : ℝ) (hab : a = b) : a + 1 = b + 1 := by\n  rw [hab]\n",
+      "req": [
+        "theorem ex10 (a b : ℝ) (hab : a = b) : a + 1 = b + 1"
+      ],
+      "hints": [
+        "Dica do livro: Reescreva com `hab`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex11",
+      "t": "Ex. 11 · ex11",
+      "xp": 20,
+      "k": "code",
+      "s": "Exercício 11 do Caderno do livro (Nível 1 — Iniciante). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex11` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex11 (n : ℕ) : (n : ℝ) / 2 * 2 = n := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex11 (n : ℕ) : (n : ℝ) / 2 * 2 = n := by\n  ring\n",
+      "req": [
+        "theorem ex11 (n : ℕ) : (n : ℝ) / 2 * 2 = n"
+      ],
+      "hints": [
+        "Dica do livro: Em `ℝ`, divisão por 2 é honesta: `ring`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    },
+    {
+      "id": "livro_ex12",
+      "t": "Ex. 12 · ex12",
+      "xp": 20,
+      "k": "code",
+      "s": "Exercício 12 do Caderno do livro (Nível 1 — Iniciante). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex12` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex12 (x y : ℝ) (h₁ : x ≤ y) (h₂ : 0 ≤ x) : 0 ≤ y := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex12 (x y : ℝ) (h₁ : x ≤ y) (h₂ : 0 ≤ x) : 0 ≤ y := by\n  exact le_trans h₂ h₁\n",
+      "req": [
+        "theorem ex12 (x y : ℝ) (h₁ : x ≤ y) (h₂ : 0 ≤ x) : 0 ≤ y"
+      ],
+      "hints": [
+        "Dica do livro: Transitividade: `le_trans`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": false
+    }
+  ]
+}
