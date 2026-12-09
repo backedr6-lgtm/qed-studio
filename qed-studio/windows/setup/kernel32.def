@@ -1,0 +1,24 @@
+LIBRARY kernel32.dll
+EXPORTS
+GetModuleFileNameW
+GetCommandLineW
+CreateProcessW
+GetEnvironmentVariableW
+SetEnvironmentVariableW
+GetFileAttributesW
+CloseHandle
+ExitProcess
+GetTempPathW
+CreateFileW
+WriteFile
+FindResourceW
+LoadResource
+LockResource
+SizeofResource
+WaitForSingleObject
+GetExitCodeProcess
+CopyFileW
+CreateDirectoryW
+GetModuleHandleW
+Sleep
+DeleteFileW

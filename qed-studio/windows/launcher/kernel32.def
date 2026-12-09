@@ -1,0 +1,10 @@
+LIBRARY kernel32.dll
+EXPORTS
+GetModuleFileNameW
+GetCommandLineW
+CreateProcessW
+SetEnvironmentVariableW
+GetFileAttributesW
+CloseHandle
+ExitProcess
+GetLastError
