@@ -1,33 +1,28 @@
-# QED Studio
+# Trilhas do livro "Lean 4 para Matemáticos"
 
-Ambiente local para ensinar e praticar **Lean 4 + Mathlib**: missões interativas, verificação rápida de provas,
-modo projetor para aulas, Estúdio do Professor (trilhas e sessões) e IA local opcional (Ollama).
-Um único arquivo Python (`lean_app.py`), só biblioteca padrão, Python 3.8+.
+Quatro trilhas do **QED Studio** (modo *Aventura*) com as **52 missões** do Caderno de Exercícios do livro,
+uma por nível:
 
-## Instalar
-Baixe em **Releases**:
-- **Windows:** `QED-Studio-<versão>-Setup.exe` (instala em Arquivos de Programas, com atalhos e desinstalador; o Python já vem junto) ou o `.zip` portátil.
-  O Windows pode avisar "O Windows protegeu o computador" porque o programa não tem assinatura digital: *Mais informações → Executar assim mesmo*.
-- **Linux (Debian/Ubuntu):** `sudo apt install ./qed-studio_<versão>_all.deb`
+| Arquivo | Trilha | Missões |
+|---|---|---|
+| `livro_n1.json` | Nível 1 — Iniciante | 12 (ex. 1–12) |
+| `livro_n2.json` | Nível 2 — Intermediário | 14 (ex. 13–26) |
+| `livro_n3.json` | Nível 3 — Análise e espaços normados | 14 (ex. 27–40) |
+| `livro_n4.json` | Nível 4 — Álgebra e Geometria Diferencial | 12 (ex. 41–52) |
 
-## Rodar a partir do código
-    python3 lean_app.py
+## Como usar
 
-O Lean 4 e a Mathlib são instalados só quando você pedir, pelo botão 🩺 Check-up.
+**Jeito 1 — copiar os arquivos.** Copie os `.json` para `%USERPROFILE%\lean-projetos\trilhas\` e reabra o
+QED Studio. As trilhas aparecem no modo **Aventura**.
 
-## Testes
-    python3 -m unittest test_lean_app
+**Jeito 2 — sem copiar.** No QED Studio, abra o **Estúdio**, vá em *Receber trilha do professor*, cole uma linha
+`QEDTRACK:…` de [`QEDTRACK_codigos.txt`](QEDTRACK_codigos.txt) e clique em *Importar trilha*.
 
-## Windows
-Os códigos do lançador e do instalador estão em `windows/` (veja `windows/BUILD.md`).
+Deixe o **Mathlib automático** ligado (as missões não têm `import`).
 
-## Licença
-Autor: Edvaldo Reis. Licença [MIT](LICENSE). O Python embutido, o Lean e a Mathlib têm as próprias licenças.
+## Aviso
 
-## Documentação
-- [Manual de uso](docs/MANUAL.md)
-- [Guia do professor (Estúdio e Sala)](docs/GUIA-DO-PROFESSOR.md)
-- [Instalação (Windows e Linux)](docs/INSTALACAO.md)
-- [Solução de problemas e perguntas frequentes](docs/SOLUCAO-DE-PROBLEMAS.md)
-- [Segurança e privacidade](docs/SEGURANCA-E-PRIVACIDADE.md)
-- [Como contribuir](CONTRIBUTING.md) · [Histórico de versões](CHANGELOG.md)
+As soluções vêm do Gabarito do livro e as missões estão marcadas como *não validadas* até serem conferidas
+no Lean real. Se encontrar um erro, abra uma *issue* com o número do exercício e a mensagem do Lean.
+
+Aplicativo: <https://github.com/backedr6-lgtm/qed-studio/releases/tag/qed-studio>

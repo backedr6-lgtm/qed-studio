@@ -1,0 +1,238 @@
+{
+  "id": "custom_livro_n4",
+  "n": "Livro · Nível 4 — Álgebra e Geometria Diferencial",
+  "e": "🧭",
+  "c": "#b06be0",
+  "d": "Caderno do livro Lean 4 para Matemáticos: exercícios 41–52 (grupos, aplicações lineares, curvas e superfícies regulares).",
+  "custom": true,
+  "m": [
+    {
+      "id": "livro_ex41",
+      "t": "Ex. 41 · ex41",
+      "xp": 35,
+      "k": "code",
+      "s": "Exercício 41 do Caderno do livro (Nível 4 — Álgebra e Geometria Diferencial). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex41` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex41 {G : Type*} [Group G] (e : G) (h : ∀ a : G, e * a = a) : e = 1 := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex41 {G : Type*} [Group G] (e : G) (h : ∀ a : G, e * a = a) : e = 1 := by\n  have h1 := h 1\n  simpa using h1\n",
+      "req": [
+        "theorem ex41 {G : Type*} [Group G] (e : G) (h : ∀ a : G, e * a = a) : e = 1"
+      ],
+      "hints": [
+        "Dica do livro: `have h1 := h 1`; `simpa using h1`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": true
+    },
+    {
+      "id": "livro_ex42",
+      "t": "Ex. 42 · ex42",
+      "xp": 35,
+      "k": "code",
+      "s": "Exercício 42 do Caderno do livro (Nível 4 — Álgebra e Geometria Diferencial). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex42` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\nabbrev R2 := EuclideanSpace ℝ (Fin 2)\n\nabbrev R3 := EuclideanSpace ℝ (Fin 3)\n\ntheorem ex42 (f : R2 →ₗ[ℝ] R3) (v w : R2) : f (v - w) = f v - f w := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\nabbrev R2 := EuclideanSpace ℝ (Fin 2)\n\nabbrev R3 := EuclideanSpace ℝ (Fin 3)\n\ntheorem ex42 (f : R2 →ₗ[ℝ] R3) (v w : R2) : f (v - w) = f v - f w := by\n  exact map_sub f v w\n",
+      "req": [
+        "theorem ex42 (f : R2 →ₗ[ℝ] R3) (v w : R2) : f (v - w) = f v - f w"
+      ],
+      "hints": [
+        "Dica do livro: Lema geral de morfismos: `map_sub`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": true
+    },
+    {
+      "id": "livro_ex43",
+      "t": "Ex. 43 · ex43",
+      "xp": 35,
+      "k": "code",
+      "s": "Exercício 43 do Caderno do livro (Nível 4 — Álgebra e Geometria Diferencial). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex43` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex43 {G : Type*} [Group G] (a b : G) (h : a * b = 1) : b = a⁻¹ := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex43 {G : Type*} [Group G] (a b : G) (h : a * b = 1) : b = a⁻¹ := by\n  calc b = a⁻¹ * (a * b) := by simp\n    _ = a⁻¹ := by rw [h, mul_one]\n",
+      "req": [
+        "theorem ex43 {G : Type*} [Group G] (a b : G) (h : a * b = 1) : b = a⁻¹"
+      ],
+      "hints": [
+        "Dica do livro: `calc b = a⁻¹ * (a * b) := by simp`, depois `rw [h, mul_one]`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": true
+    },
+    {
+      "id": "livro_ex44",
+      "t": "Ex. 44 · ex44",
+      "xp": 35,
+      "k": "code",
+      "s": "Exercício 44 do Caderno do livro (Nível 4 — Álgebra e Geometria Diferencial). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex44` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\nabbrev R2 := EuclideanSpace ℝ (Fin 2)\n\nabbrev R3 := EuclideanSpace ℝ (Fin 3)\n\ntheorem ex44 (f : R2 →ₗ[ℝ] R3) (c : ℝ) (v w : R2) :\n    f (c • v + w) = c • f v + f w := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\nabbrev R2 := EuclideanSpace ℝ (Fin 2)\n\nabbrev R3 := EuclideanSpace ℝ (Fin 3)\n\ntheorem ex44 (f : R2 →ₗ[ℝ] R3) (c : ℝ) (v w : R2) :\n    f (c • v + w) = c • f v + f w := by\n  rw [map_add, map_smul]\n",
+      "req": [
+        "theorem ex44 (f : R2 →ₗ[ℝ] R3) (c : ℝ) (v w : R2) : f (c • v + w) = c • f v + f w"
+      ],
+      "hints": [
+        "Dica do livro: `rw [map_add, map_smul]`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": true
+    },
+    {
+      "id": "livro_ex45",
+      "t": "Ex. 45 · ex45",
+      "xp": 35,
+      "k": "code",
+      "s": "Exercício 45 do Caderno do livro (Nível 4 — Álgebra e Geometria Diferencial). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex45` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex45 {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]\n    [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]\n    (f : E → F) (L : F →L[ℝ] G) (x : E) (hf : DifferentiableAt ℝ f x) :\n    HasFDerivAt (fun y => L (f y)) (L.comp (fderiv ℝ f x)) x := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex45 {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]\n    [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]\n    (f : E → F) (L : F →L[ℝ] G) (x : E) (hf : DifferentiableAt ℝ f x) :\n    HasFDerivAt (fun y => L (f y)) (L.comp (fderiv ℝ f x)) x := by\n  exact L.hasFDerivAt.comp x hf.hasFDerivAt\n",
+      "req": [
+        "theorem ex45 {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G] (f : E → F) (L : F →L[ℝ] G) (x : E) (hf : DifferentiableAt ℝ f x) : HasFDerivAt (fun y => L (f y)) (L.comp (fderiv ℝ f x)) x"
+      ],
+      "hints": [
+        "Dica do livro: Regra da cadeia: `L.hasFDerivAt.comp x hf.hasFDerivAt`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": true
+    },
+    {
+      "id": "livro_ex46",
+      "t": "Ex. 46 · ex46",
+      "xp": 35,
+      "k": "code",
+      "s": "Exercício 46 do Caderno do livro (Nível 4 — Álgebra e Geometria Diferencial). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex46` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\ntheorem ex46 : ContDiff ℝ ∞ (fun x : ℝ => x ^ 3 + 2 * x) := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\ntheorem ex46 : ContDiff ℝ ∞ (fun x : ℝ => x ^ 3 + 2 * x) := by\n  fun_prop\n",
+      "req": [
+        "theorem ex46 : ContDiff ℝ ∞ (fun x : ℝ => x ^ 3 + 2 * x)"
+      ],
+      "hints": [
+        "Dica do livro: `fun_prop` (o `∞` vem de `open scoped ContDiff`, no preâmbulo).",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": true
+    },
+    {
+      "id": "livro_ex47",
+      "t": "Ex. 47 · ex47",
+      "xp": 35,
+      "k": "code",
+      "s": "Exercício 47 do Caderno do livro (Nível 4 — Álgebra e Geometria Diferencial). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex47` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\nabbrev R3 := EuclideanSpace ℝ (Fin 3)\n\ntheorem ex47 (v : R3) (hv : v ≠ 0) (t : ℝ) :\n    deriv (fun s : ℝ => s • v) t ≠ 0 := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\nabbrev R3 := EuclideanSpace ℝ (Fin 3)\n\ntheorem ex47 (v : R3) (hv : v ≠ 0) (t : ℝ) :\n    deriv (fun s : ℝ => s • v) t ≠ 0 := by\n  have h : HasDerivAt (fun s : ℝ => s • v) v t := by\n    simpa using (hasDerivAt_id t).smul_const v\n  rw [h.deriv]\n  exact hv\n",
+      "req": [
+        "theorem ex47 (v : R3) (hv : v ≠ 0) (t : ℝ) : deriv (fun s : ℝ => s • v) t ≠ 0"
+      ],
+      "hints": [
+        "Dica do livro: `HasDerivAt` via `hasDerivAt_id` e `.smul_const`; depois `.deriv`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": true
+    },
+    {
+      "id": "livro_ex48",
+      "t": "Ex. 48 · ex48",
+      "xp": 35,
+      "k": "code",
+      "s": "Exercício 48 do Caderno do livro (Nível 4 — Álgebra e Geometria Diferencial). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex48` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\nabbrev R3 := EuclideanSpace ℝ (Fin 3)\n\ntheorem ex48 (v w : R3) (hv : v ≠ 0) (t : ℝ) :\n    deriv (fun s : ℝ => s • v + w) t ≠ 0 := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\nabbrev R3 := EuclideanSpace ℝ (Fin 3)\n\ntheorem ex48 (v w : R3) (hv : v ≠ 0) (t : ℝ) :\n    deriv (fun s : ℝ => s • v + w) t ≠ 0 := by\n  have h : HasDerivAt (fun s : ℝ => s • v + w) v t := by\n    simpa using ((hasDerivAt_id t).smul_const v).add_const w\n  rw [h.deriv]\n  exact hv\n",
+      "req": [
+        "theorem ex48 (v w : R3) (hv : v ≠ 0) (t : ℝ) : deriv (fun s : ℝ => s • v + w) t ≠ 0"
+      ],
+      "hints": [
+        "Dica do livro: Como o 47, com `.add_const w`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": true
+    },
+    {
+      "id": "livro_ex49",
+      "t": "Ex. 49 · ex49",
+      "xp": 35,
+      "k": "code",
+      "s": "Exercício 49 do Caderno do livro (Nível 4 — Álgebra e Geometria Diferencial). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex49` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\nabbrev R2 := EuclideanSpace ℝ (Fin 2)\n\n/-- Ponte das coordenadas (Aula 19). -/\ntheorem deriv_coord {n : ℕ} {γ : ℝ → EuclideanSpace ℝ (Fin n)} {t : ℝ}\n    (hγ : DifferentiableAt ℝ γ t) (i : Fin n) :\n    deriv γ t i = deriv (fun s => γ s i) t := by\n  have h := ((EuclideanSpace.proj i :\n      EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ).hasFDerivAt.comp_hasDerivAt t hγ.hasDerivAt).deriv\n  simpa [Function.comp_def] using h.symm\n\nnoncomputable def cuspide : ℝ → R2 := fun t => WithLp.toLp 2 ![t ^ 3, t ^ 2]\n\ntheorem ex49 : ¬ ∀ t : ℝ, deriv cuspide t ≠ 0 := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\nabbrev R2 := EuclideanSpace ℝ (Fin 2)\n\n/-- Ponte das coordenadas (Aula 19). -/\ntheorem deriv_coord {n : ℕ} {γ : ℝ → EuclideanSpace ℝ (Fin n)} {t : ℝ}\n    (hγ : DifferentiableAt ℝ γ t) (i : Fin n) :\n    deriv γ t i = deriv (fun s => γ s i) t := by\n  have h := ((EuclideanSpace.proj i :\n      EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ).hasFDerivAt.comp_hasDerivAt t hγ.hasDerivAt).deriv\n  simpa [Function.comp_def] using h.symm\n\nnoncomputable def cuspide : ℝ → R2 := fun t => WithLp.toLp 2 ![t ^ 3, t ^ 2]\n\ntheorem cuspide_contDiff : ContDiff ℝ 1 cuspide := by\n  rw [contDiff_euclidean]\n  intro i\n  fin_cases i <;> simp [cuspide] <;> fun_prop\n\ntheorem ex49 : ¬ ∀ t : ℝ, deriv cuspide t ≠ 0 := by\n  intro h\n  apply h 0\n  have hd : DifferentiableAt ℝ cuspide 0 :=\n    (cuspide_contDiff.differentiable (by norm_num)) 0\n  ext i\n  rw [deriv_coord hd i]\n  fin_cases i <;> simp [cuspide]\n",
+      "req": [
+        "theorem ex49 : ¬ ∀ t : ℝ, deriv cuspide t ≠ 0"
+      ],
+      "hints": [
+        "Dica do livro: Aula 19: `contDiff_euclidean`, `deriv_coord`, `ext i`, `fin_cases`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": true
+    },
+    {
+      "id": "livro_ex50",
+      "t": "Ex. 50 · ex50",
+      "xp": 35,
+      "k": "code",
+      "s": "Exercício 50 do Caderno do livro (Nível 4 — Álgebra e Geometria Diferencial). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex50` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\nabbrev R3 := EuclideanSpace ℝ (Fin 3)\n\n/-- Ponte das coordenadas (Aula 19). -/\ntheorem deriv_coord {n : ℕ} {γ : ℝ → EuclideanSpace ℝ (Fin n)} {t : ℝ}\n    (hγ : DifferentiableAt ℝ γ t) (i : Fin n) :\n    deriv γ t i = deriv (fun s => γ s i) t := by\n  have h := ((EuclideanSpace.proj i :\n      EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ).hasFDerivAt.comp_hasDerivAt t hγ.hasDerivAt).deriv\n  simpa [Function.comp_def] using h.symm\n\nnoncomputable def helice (a : ℝ) : ℝ → R3 :=\n  fun t => WithLp.toLp 2 ![Real.cos t, Real.sin t, a * t]\n\ntheorem ex50 (a t : ℝ) : deriv (helice a) t ≠ 0 := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\nabbrev R3 := EuclideanSpace ℝ (Fin 3)\n\n/-- Ponte das coordenadas (Aula 19). -/\ntheorem deriv_coord {n : ℕ} {γ : ℝ → EuclideanSpace ℝ (Fin n)} {t : ℝ}\n    (hγ : DifferentiableAt ℝ γ t) (i : Fin n) :\n    deriv γ t i = deriv (fun s => γ s i) t := by\n  have h := ((EuclideanSpace.proj i :\n      EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ).hasFDerivAt.comp_hasDerivAt t hγ.hasDerivAt).deriv\n  simpa [Function.comp_def] using h.symm\n\nnoncomputable def helice (a : ℝ) : ℝ → R3 :=\n  fun t => WithLp.toLp 2 ![Real.cos t, Real.sin t, a * t]\n\ntheorem helice_contDiff (a : ℝ) : ContDiff ℝ 1 (helice a) := by\n  rw [contDiff_euclidean]\n  intro i\n  fin_cases i <;> simp [helice] <;> fun_prop\n\ntheorem ex50 (a t : ℝ) : deriv (helice a) t ≠ 0 := by\n  have hd : DifferentiableAt ℝ (helice a) t :=\n    (helice_contDiff a).differentiable (by norm_num) t\n  intro h\n  have e0 : (fun s => helice a s 0) = Real.cos := by\n    funext s; simp [helice]\n  have e1 : (fun s => helice a s 1) = Real.sin := by\n    funext s; simp [helice]\n  have h0 := deriv_coord hd 0\n  rw [h, e0, Real.deriv_cos] at h0\n  have h1 := deriv_coord hd 1\n  rw [h, e1, Real.deriv_sin] at h1\n  simp at h0 h1\n  have hs : Real.sin t = 0 := by linarith\n  have hc : Real.cos t = 0 := by linarith\n  have hpit := Real.sin_sq_add_cos_sq t\n  rw [hs, hc] at hpit\n  norm_num at hpit\n",
+      "req": [
+        "theorem ex50 (a t : ℝ) : deriv (helice a) t ≠ 0"
+      ],
+      "hints": [
+        "Dica do livro: Complete o Esqueleto guiado 3: coordenadas -t e t; ^2+^2=1.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": true
+    },
+    {
+      "id": "livro_ex51",
+      "t": "Ex. 51 · ex51",
+      "xp": 35,
+      "k": "code",
+      "s": "Exercício 51 do Caderno do livro (Nível 4 — Álgebra e Geometria Diferencial). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex51` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\nabbrev R2 := EuclideanSpace ℝ (Fin 2)\n\nabbrev R3 := EuclideanSpace ℝ (Fin 3)\n\n/-- Critério da inversa à esquerda (Aula 20). -/\ntheorem imersao_de_inversa_esquerda {E F : Type*}\n    [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]\n    (X : E → F) (P : F →L[ℝ] E) (hPX : ∀ q, P (X q) = q) (q : E)\n    (hX : DifferentiableAt ℝ X q) : Function.Injective (fderiv ℝ X q) := by\n  have h1 : HasFDerivAt (fun y => P (X y)) (P.comp (fderiv ℝ X q)) q :=\n    P.hasFDerivAt.comp q hX.hasFDerivAt\n  have h2 : HasFDerivAt (fun y => P (X y)) (ContinuousLinearMap.id ℝ E) q := by\n    have e : (fun y => P (X y)) = fun y => y := funext hPX\n    rw [e]\n    exact hasFDerivAt_id q\n  have h3 : P.comp (fderiv ℝ X q) = ContinuousLinearMap.id ℝ E := h1.unique h2\n  intro v w hvw\n  have hv : P (fderiv ℝ X q v) = v := by\n    simpa using congrArg (fun L : E →L[ℝ] E => L v) h3\n  have hw : P (fderiv ℝ X q w) = w := by\n    simpa using congrArg (fun L : E →L[ℝ] E => L w) h3\n  calc v = P (fderiv ℝ X q v) := hv.symm\n    _ = P (fderiv ℝ X q w) := by rw [hvw]\n    _ = w := hw\n\nnoncomputable def parab : R2 → R3 :=\n  fun q => WithLp.toLp 2 ![q 0, q 1, q 0 ^ 2 + q 1 ^ 2]\n\ntheorem ex51 (q : R2) : Function.Injective (fderiv ℝ parab q) := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\nabbrev R2 := EuclideanSpace ℝ (Fin 2)\n\nabbrev R3 := EuclideanSpace ℝ (Fin 3)\n\n/-- Critério da inversa à esquerda (Aula 20). -/\ntheorem imersao_de_inversa_esquerda {E F : Type*}\n    [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]\n    (X : E → F) (P : F →L[ℝ] E) (hPX : ∀ q, P (X q) = q) (q : E)\n    (hX : DifferentiableAt ℝ X q) : Function.Injective (fderiv ℝ X q) := by\n  have h1 : HasFDerivAt (fun y => P (X y)) (P.comp (fderiv ℝ X q)) q :=\n    P.hasFDerivAt.comp q hX.hasFDerivAt\n  have h2 : HasFDerivAt (fun y => P (X y)) (ContinuousLinearMap.id ℝ E) q := by\n    have e : (fun y => P (X y)) = fun y => y := funext hPX\n    rw [e]\n    exact hasFDerivAt_id q\n  have h3 : P.comp (fderiv ℝ X q) = ContinuousLinearMap.id ℝ E := h1.unique h2\n  intro v w hvw\n  have hv : P (fderiv ℝ X q v) = v := by\n    simpa using congrArg (fun L : E →L[ℝ] E => L v) h3\n  have hw : P (fderiv ℝ X q w) = w := by\n    simpa using congrArg (fun L : E →L[ℝ] E => L w) h3\n  calc v = P (fderiv ℝ X q v) := hv.symm\n    _ = P (fderiv ℝ X q w) := by rw [hvw]\n    _ = w := hw\n\nnoncomputable def parab : R2 → R3 :=\n  fun q => WithLp.toLp 2 ![q 0, q 1, q 0 ^ 2 + q 1 ^ 2]\n\nnoncomputable def projXY : R3 →ₗ[ℝ] R2 where\n  toFun v := WithLp.toLp 2 ![v 0, v 1]\n  map_add' v w := by ext i; fin_cases i <;> simp\n  map_smul' c v := by ext i; fin_cases i <;> simp\n\ntheorem projXY_parab (q : R2) : projXY (parab q) = q := by\n  ext i\n  fin_cases i <;> simp [projXY, parab]\n\ntheorem parab_contDiff : ContDiff ℝ 1 parab := by\n  rw [contDiff_euclidean]\n  intro i\n  have c0 : ContDiff ℝ 1 (fun q : R2 => q 0) :=\n    (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).contDiff\n  have c1 : ContDiff ℝ 1 (fun q : R2 => q 1) :=\n    (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).contDiff\n  fin_cases i\n  · simpa [parab] using c0\n  · simpa [parab] using c1\n  · simpa [parab] using (c0.pow 2).add (c1.pow 2)\n\ntheorem ex51 (q : R2) : Function.Injective (fderiv ℝ parab q) :=\n  imersao_de_inversa_esquerda parab (LinearMap.toContinuousLinearMap projXY)\n    (fun q => by simpa using projXY_parab q) q\n    ((parab_contDiff.differentiable (by norm_num)) q)\n",
+      "req": [
+        "theorem ex51 (q : R2) : Function.Injective (fderiv ℝ parab q)"
+      ],
+      "hints": [
+        "Dica do livro: Esqueleto guiado 4: `projXY`, `imersao_de_inversa_esquerda`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": true
+    },
+    {
+      "id": "livro_ex52",
+      "t": "Ex. 52 · ex52",
+      "xp": 35,
+      "k": "code",
+      "s": "Exercício 52 do Caderno do livro (Nível 4 — Álgebra e Geometria Diferencial). O enunciado está no código: troque o `sorry` por uma prova.",
+      "goal": "Prove `ex52` (troque o `sorry`).",
+      "start": "open scoped ContDiff\n\nabbrev R2 := EuclideanSpace ℝ (Fin 2)\n\nabbrev R3 := EuclideanSpace ℝ (Fin 3)\n\n/-- Superfície parametrizada regular (Aula 20). -/\nstructure SuperficieParametrizada where\n  U : Set R2\n  aberto : IsOpen U\n  X : R2 → R3\n  suave : ContDiffOn ℝ 1 X U\n  imersao : ∀ q ∈ U, Function.Injective (fderiv ℝ X q)\n  injetiva : Set.InjOn X U\n\n/-- Critério da inversa à esquerda (Aula 20). -/\ntheorem imersao_de_inversa_esquerda {E F : Type*}\n    [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]\n    (X : E → F) (P : F →L[ℝ] E) (hPX : ∀ q, P (X q) = q) (q : E)\n    (hX : DifferentiableAt ℝ X q) : Function.Injective (fderiv ℝ X q) := by\n  have h1 : HasFDerivAt (fun y => P (X y)) (P.comp (fderiv ℝ X q)) q :=\n    P.hasFDerivAt.comp q hX.hasFDerivAt\n  have h2 : HasFDerivAt (fun y => P (X y)) (ContinuousLinearMap.id ℝ E) q := by\n    have e : (fun y => P (X y)) = fun y => y := funext hPX\n    rw [e]\n    exact hasFDerivAt_id q\n  have h3 : P.comp (fderiv ℝ X q) = ContinuousLinearMap.id ℝ E := h1.unique h2\n  intro v w hvw\n  have hv : P (fderiv ℝ X q v) = v := by\n    simpa using congrArg (fun L : E →L[ℝ] E => L v) h3\n  have hw : P (fderiv ℝ X q w) = w := by\n    simpa using congrArg (fun L : E →L[ℝ] E => L w) h3\n  calc v = P (fderiv ℝ X q v) := hv.symm\n    _ = P (fderiv ℝ X q w) := by rw [hvw]\n    _ = w := hw\n\nnoncomputable def parab : R2 → R3 :=\n  fun q => WithLp.toLp 2 ![q 0, q 1, q 0 ^ 2 + q 1 ^ 2]\n\ntheorem ex52 : ∃ S : SuperficieParametrizada, S.X = parab := by\n  sorry\n",
+      "sol": "open scoped ContDiff\n\nabbrev R2 := EuclideanSpace ℝ (Fin 2)\n\nabbrev R3 := EuclideanSpace ℝ (Fin 3)\n\n/-- Superfície parametrizada regular (Aula 20). -/\nstructure SuperficieParametrizada where\n  U : Set R2\n  aberto : IsOpen U\n  X : R2 → R3\n  suave : ContDiffOn ℝ 1 X U\n  imersao : ∀ q ∈ U, Function.Injective (fderiv ℝ X q)\n  injetiva : Set.InjOn X U\n\n/-- Critério da inversa à esquerda (Aula 20). -/\ntheorem imersao_de_inversa_esquerda {E F : Type*}\n    [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]\n    (X : E → F) (P : F →L[ℝ] E) (hPX : ∀ q, P (X q) = q) (q : E)\n    (hX : DifferentiableAt ℝ X q) : Function.Injective (fderiv ℝ X q) := by\n  have h1 : HasFDerivAt (fun y => P (X y)) (P.comp (fderiv ℝ X q)) q :=\n    P.hasFDerivAt.comp q hX.hasFDerivAt\n  have h2 : HasFDerivAt (fun y => P (X y)) (ContinuousLinearMap.id ℝ E) q := by\n    have e : (fun y => P (X y)) = fun y => y := funext hPX\n    rw [e]\n    exact hasFDerivAt_id q\n  have h3 : P.comp (fderiv ℝ X q) = ContinuousLinearMap.id ℝ E := h1.unique h2\n  intro v w hvw\n  have hv : P (fderiv ℝ X q v) = v := by\n    simpa using congrArg (fun L : E →L[ℝ] E => L v) h3\n  have hw : P (fderiv ℝ X q w) = w := by\n    simpa using congrArg (fun L : E →L[ℝ] E => L w) h3\n  calc v = P (fderiv ℝ X q v) := hv.symm\n    _ = P (fderiv ℝ X q w) := by rw [hvw]\n    _ = w := hw\n\nnoncomputable def parab : R2 → R3 :=\n  fun q => WithLp.toLp 2 ![q 0, q 1, q 0 ^ 2 + q 1 ^ 2]\n\nnoncomputable def projXY : R3 →ₗ[ℝ] R2 where\n  toFun v := WithLp.toLp 2 ![v 0, v 1]\n  map_add' v w := by ext i; fin_cases i <;> simp\n  map_smul' c v := by ext i; fin_cases i <;> simp\n\ntheorem projXY_parab (q : R2) : projXY (parab q) = q := by\n  ext i\n  fin_cases i <;> simp [projXY, parab]\n\ntheorem parab_contDiff : ContDiff ℝ 1 parab := by\n  rw [contDiff_euclidean]\n  intro i\n  have c0 : ContDiff ℝ 1 (fun q : R2 => q 0) :=\n    (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).contDiff\n  have c1 : ContDiff ℝ 1 (fun q : R2 => q 1) :=\n    (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 2)).contDiff\n  fin_cases i\n  · simpa [parab] using c0\n  · simpa [parab] using c1\n  · simpa [parab] using (c0.pow 2).add (c1.pow 2)\n\ntheorem ex51 (q : R2) : Function.Injective (fderiv ℝ parab q) :=\n  imersao_de_inversa_esquerda parab (LinearMap.toContinuousLinearMap projXY)\n    (fun q => by simpa using projXY_parab q) q\n    ((parab_contDiff.differentiable (by norm_num)) q)\n\ntheorem parab_injOn : Set.InjOn parab Set.univ := by\n  intro p _ q _ h\n  calc p = projXY (parab p) := (projXY_parab p).symm\n    _ = projXY (parab q) := by rw [h]\n    _ = q := projXY_parab q\n\nnoncomputable def paraboloide : SuperficieParametrizada where\n  U := Set.univ\n  aberto := isOpen_univ\n  X := parab\n  suave := parab_contDiff.contDiffOn\n  imersao := fun q _ => ex51 q\n  injetiva := parab_injOn\n\ntheorem ex52 : ∃ S : SuperficieParametrizada, S.X = parab :=\n  ⟨paraboloide, rfl⟩\n",
+      "req": [
+        "theorem ex52 : ∃ S : SuperficieParametrizada, S.X = parab"
+      ],
+      "hints": [
+        "Dica do livro: Monte a estrutura com `U := Set.univ`; use o 51 e `projXY_parab`.",
+        "Use o painel 🎯 Objetivo para ver o estado da prova a cada passo; `exact?` e `simp?` sugerem lemas."
+      ],
+      "custom": true,
+      "validated": true
+    }
+  ]
+}
