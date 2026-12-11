@@ -1,5 +1,23 @@
 # Histórico de versões
 
+## 5.1.3 — Mathlib funcionando no Windows
+
+- **Correção principal:** no Windows, o app abria o Lean padrão (ex.: 4.36) em vez do Lean da pasta da Mathlib (ex.: 4.37-rc2). O resultado era `incompatible header` e até as provas simples falhavam depois de instalar a Mathlib. Agora o app usa sempre o Lean do `lean-toolchain` da pasta da Mathlib, pelo caminho completo e com `ELAN_TOOLCHAIN`.
+- **Rede de proteção:** se a Mathlib automática quebrar (versão do Lean diferente, arquivos faltando), as provas sem `import` seguem funcionando sem ela, e o 🩺 Check-up avisa. Ela volta a valer depois de "Refazer" a pasta.
+- Recusas de segurança (ex.: pedido vindo de outro site) chegam como 403 também no Windows, em vez de a conexão ser cortada.
+- Testes: a checagem de permissão do arquivo de configuração não roda no Windows (lá não existe esse tipo de permissão). O teste da Sala registra o erro de um aluno simulado em vez de parar.
+
+## 5.1.2 — Mathlib no Windows
+
+- **Pasta segura para a Mathlib:** se o caminho tiver espaço ou acento (ex.: `C:\Users\Edvaldo Reis`), a Mathlib vai para `C:\QED\mathlib_pronto` (ou `C:\Users\Public\QED`). O Lean e o cache da Mathlib falham no Windows com esses caminhos. Seus arquivos continuam onde estão.
+- **Lean fechado durante a instalação:** os processos do Lean e o pré-aquecimento param antes de baixar o cache, porque no Windows eles prendem os arquivos da Mathlib.
+- **Nunca compila a Mathlib do zero:** o app confere o cache baixado. Se veio incompleto, baixa de novo à força (`cache get!`). Se ainda faltar, para e explica as causas (antivírus, internet, VPN), em vez de ficar horas compilando até estourar o tempo.
+- Pasta incompleta de uma tentativa anterior é consertada (`lake update`), não reaproveitada quebrada.
+- AutoMathlib compilado com progresso visível (⏳) e sem o limite de 4 min.
+- O registro completo de cada instalação fica em `tarefa-*.log`, na pasta de dados do app.
+- 🛡 Acelerar também exclui a pasta segura da Mathlib do Defender.
+- Ferramentas: `Mathlib.bat` / `mathlib.sh` instala a Mathlib mostrando cada linha e gera `qed-mathlib-*.md`. O diagnóstico agora lê a sua instalação real da Mathlib (pastas, cache, toolchains, caminhos longos) e o registro das tentativas.
+
 ## 5.1.1
 
 - Correção de lentidão: em algumas redes, a consulta do nome do computador espera o DNS por vários segundos. Isso deixava em ~5 s cada pergunta de status da tela e a abertura da sala. Agora o resultado é guardado por 30 s e a consulta tem tempo-limite de 0,8 s.

@@ -195,6 +195,96 @@ def fase_instalacao(app_path):
         reg(F, "Pacote .deb registrado", "PASSOU" if c == 0 else "PULOU", (re.search(r"Version: .*", out) or [out[:80]])[0] if c == 0 else "dpkg não encontrou o pacote")
 
 
+def _conta_oleans(proj, limite=3000):
+    root = os.path.join(proj, ".lake", "packages", "mathlib", ".lake", "build", "lib", "lean", "Mathlib")
+    n, pilha = 0, [root]
+    while pilha and n < limite:
+        d = pilha.pop()
+        try:
+            for e in os.scandir(d):
+                if e.is_dir(follow_symlinks=False):
+                    pilha.append(e.path)
+                elif e.name.endswith(".olean"):
+                    n += 1
+        except OSError:
+            pass
+    return n
+
+
+def fase_mathlib_real():
+    """Só leitura: a instalação REAL da Mathlib deste usuário (pastas, cache, toolchains e o registro das tentativas)."""
+    F = "5 Mathlib (sua instalação)"
+    home = os.path.expanduser("~")
+    real_cfg = {}
+    try:
+        base_cfg = os.environ.get("APPDATA") if IS_WIN else os.path.join(home, ".config")
+        with open(os.path.join(base_cfg or home, "qed-studio", "config.json"), encoding="utf-8") as f:
+            real_cfg = json.load(f)
+    except Exception:
+        pass
+    ws = real_cfg.get("workspace") or os.path.join(home, "lean-projetos")
+    bases = [ws, os.path.join(home, "lean-projetos")]
+    if IS_WIN:
+        drive = os.environ.get("SystemDrive", "C:") + "\\"
+        bases += [os.path.join(drive, "QED"), os.path.join(os.environ.get("PUBLIC", drive + "Users\\Public"), "QED")]
+    vistos, achou_bom = [], False
+    for b in dict.fromkeys(bases):
+        if not os.path.isdir(b):
+            continue
+        for nome in ["."] + sorted(os.listdir(b)):
+            p = os.path.normpath(os.path.join(b, nome))
+            if p in vistos or not (os.path.isfile(os.path.join(p, "lakefile.toml")) or os.path.isfile(os.path.join(p, "lakefile.lean"))):
+                continue
+            vistos.append(p)
+            tem_pkg = os.path.isdir(os.path.join(p, ".lake", "packages", "mathlib", "Mathlib"))
+            n = _conta_oleans(p)
+            auto = os.path.isfile(os.path.join(p, ".lake", "build", "lib", "lean", "AutoMathlib.olean"))
+            try:
+                tc = open(os.path.join(p, "lean-toolchain"), encoding="utf-8").read().strip()
+            except OSError:
+                tc = "?"
+            perig = (" ESPAÇO/ACENTO NO CAMINHO" if (" " in p or any(ord(c) > 127 for c in p)) else "")
+            ok = tem_pkg and n >= 2500 and auto
+            achou_bom |= ok
+            reg(F, "Pasta %s" % p, "PASSOU" if ok else "AVISO",
+                "código da Mathlib: %s · arquivos compilados: %s · AutoMathlib: %s · toolchain %s%s" % (
+                    "sim" if tem_pkg else "NÃO", ("%d+" % n) if n >= 3000 else n, "sim" if auto else "não", tc, perig))
+    if not vistos:
+        reg(F, "Pasta da Mathlib", "AVISO", "nenhuma pasta de projeto Lean encontrada em " + ", ".join(dict.fromkeys(bases)))
+    elif not achou_bom:
+        reg(F, "Alguma pasta da Mathlib completa", "FALHOU", "nenhuma pasta tem o cache completo + AutoMathlib")
+    rc, out = sh(["elan", "toolchain", "list"], timeout=30)
+    EXTRA.append(("Toolchains do Lean instalados (elan)", "```\n" + (out or "?")[:1500] + "\n```"))
+    if IS_WIN:
+        rc, out = sh(["reg", "query", r"HKLM\SYSTEM\CurrentControlSet\Control\FileSystem", "/v", "LongPathsEnabled"], timeout=15)
+        lp = "0x1" in (out or "")
+        reg(F, "Caminhos longos do Windows (LongPathsEnabled)", "PASSOU" if lp else "INFO", "ativado" if lp else "desativado (normalmente não atrapalha com a pasta C:\\QED)")
+        reg(F, "Nome de usuário com espaço ou acento", "AVISO" if (" " in home or any(ord(c) > 127 for c in home)) else "PASSOU",
+            home if (" " in home or any(ord(c) > 127 for c in home)) else "")
+    # registros das tentativas (arquivos de log do app real)
+    raiz = os.path.join(os.environ.get("QED_DIAG_REAL_LOCALAPPDATA") or os.environ.get("LOCALAPPDATA") or "", "qed-studio") if IS_WIN else os.path.join(home, ".cache", "qed-studio")
+    logs = []
+    try:
+        logs = sorted([os.path.join(raiz, f) for f in os.listdir(raiz) if f.startswith("tarefa-") and f.endswith(".log")], key=os.path.getmtime, reverse=True)
+    except OSError:
+        pass
+    for lf in logs[:3]:
+        try:
+            linhas = open(lf, encoding="utf-8", errors="replace").read().splitlines()
+        except OSError:
+            continue
+        EXTRA.append(("Registro da tarefa: %s (%s)" % (os.path.basename(lf), datetime.datetime.fromtimestamp(os.path.getmtime(lf)).strftime("%d/%m %H:%M")),
+                      "```\n" + "\n".join(linhas[:3] + ["…"] + linhas[-150:] if len(linhas) > 160 else linhas) + "\n```"))
+    dbg = os.path.join(raiz, "debug.log")
+    try:
+        linhas = [l for l in open(dbg, encoding="utf-8", errors="replace").read().splitlines() if re.search(r"mathlib|tarefa|cache|lake", l, re.I)]
+        EXTRA.append(("debug.log do app (linhas sobre Mathlib/tarefas, últimas 60)", "```\n" + "\n".join(linhas[-60:]) + "\n```"))
+    except OSError:
+        reg(F, "debug.log do app", "INFO", "não encontrado em " + raiz)
+    if not logs:
+        reg(F, "Registro das tentativas de instalar a Mathlib", "INFO", "nenhum ainda (o registro completo existe a partir da 5.1.2)")
+
+
 def fase_testes_automaticos(app_dir):
     titulo("Fase 3 — Testes automáticos do app")
     F = "3 Testes automáticos"
@@ -456,6 +546,10 @@ def main():
     versao = getattr(app, "APP_VERSION", "?") if app else "?"
     fase_ambiente(app_dir)
     fase_instalacao(app_path)
+    try:
+        fase_mathlib_real()
+    except Exception:
+        reg("5 Mathlib (sua instalação)", "Leitura da instalação", "FALHOU", traceback.format_exc()[-600:])
     fase_testes_automaticos(app_dir)
     if app:
         try:

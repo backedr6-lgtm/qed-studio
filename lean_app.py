@@ -32,7 +32,7 @@ def default_args(**over):
 
 ARGS = default_args()
 SRV = None
-APP_VERSION = "5.1.1"
+APP_VERSION = "5.1.3"
 APP_NAME = "QED Studio"
 APP_SLUG = "qed-studio"
 LOG = collections.deque(maxlen=400)
@@ -216,6 +216,13 @@ def job_log(line, replace_progress=True):
     line = str(line).rstrip()[:300]
     if not line:
         return
+    lf = JOB.get("logfile")
+    if lf:  # registro completo (sem resumir o progresso), para o diagnóstico e para suporte
+        try:
+            with open(lf, "a", encoding="utf-8") as f:
+                f.write(time.strftime("%H:%M:%S ") + line + "\n")
+        except OSError:
+            pass
     with JOB_LOCK:
         lines = JOB["lines"]
         if replace_progress and lines:
@@ -276,11 +283,39 @@ def is_mathlib_dir(d):
 def has_mathlib_cache(d):
     return bool(d and os.path.isdir(os.path.join(d, ".lake", "packages", "mathlib")))
 
+def _path_is_safe(p):
+    """No Windows, o Lean/Lake e o cache da Mathlib falham com espaço ou acento no caminho."""
+    return " " not in p and all(ord(c) < 128 for c in p)
+
+def windows_safe_bases():
+    if os.name != "nt":
+        return []
+    drive = os.environ.get("SystemDrive", "C:") + "\\"
+    return [b for b in (os.path.join(drive, "QED"), os.path.join(os.environ.get("PUBLIC") or drive + "Users\\Public", "QED")) if _path_is_safe(b)]
+
+def mathlib_base():
+    """Onde criar a pasta mathlib_pronto. No Windows, se a pasta de trabalho tiver espaço/acento
+    (ex.: C:\\Users\\Maria José), usa C:\\QED (ou C:\\Users\\Public\\QED)."""
+    base = ARGS.project or os.path.join(os.path.expanduser("~"), "lean-projetos")
+    if os.name != "nt" or _path_is_safe(base):
+        return base
+    for b in windows_safe_bases():
+        try:
+            os.makedirs(b, exist_ok=True)
+            t = os.path.join(b, ".qed-teste")
+            with open(t, "w") as f:
+                f.write("ok")
+            os.remove(t)
+            return b
+        except OSError:
+            continue
+    return base
+
 def find_mathlib_project():
     cands = []
     ws = getattr(ARGS, "project", "") or ""
     default_base = os.path.join(os.path.expanduser("~"), "lean-projetos")
-    for base in (ws, default_base):
+    for base in [ws, default_base] + windows_safe_bases():
         if not base or not os.path.isdir(base):
             continue
         if is_mathlib_dir(base):
@@ -325,10 +360,27 @@ def available_mathlib_imports(proj):
             out.append(mod)
     return out
 
+def mathlib_oleans(proj, enough=2500):
+    """Quantos .olean da Mathlib existem (para até 'enough'). Sem eles, o Lake compilaria a Mathlib do zero (horas)."""
+    root = os.path.join(proj, ".lake", "packages", "mathlib", ".lake", "build", "lib", "lean", "Mathlib")
+    n, stack = 0, [root]
+    while stack and n < enough:
+        d = stack.pop()
+        try:
+            with os.scandir(d) as it:
+                for e in it:
+                    if e.is_dir(follow_symlinks=False):
+                        stack.append(e.path)
+                    elif e.name.endswith(".olean"):
+                        n += 1
+        except OSError:
+            pass
+    return n
+
 def auto_mathlib_olean(proj):
     return os.path.join(proj, ".lake", "build", "lib", "lean", "AutoMathlib.olean")
 
-def setup_auto_mathlib(proj, build=True):
+def setup_auto_mathlib(proj, build=True, show=False):
     """Gera e pré-compila um módulo enxuto AutoMathlib.olean para carregamento rápido e leve."""
     if not proj or not has_mathlib_cache(proj):
         return False
@@ -364,13 +416,50 @@ def setup_auto_mathlib(proj, build=True):
         if not shutil.which("lake"):
             log("mathlib", "lake não encontrado para compilar AutoMathlib")
             return False
+        if mathlib_oleans(proj, 500) < 500:
+            log("mathlib", "cache da Mathlib ausente em %s: não compilo do zero" % proj)
+            if show:
+                job_log("✖ O cache pré-compilado da Mathlib não está na pasta. Sem ele, o Lean teria de compilar a Mathlib inteira (horas). "
+                        "Rode “Preparar Mathlib” de novo.")
+            return False
         log("mathlib", "compilando AutoMathlib.olean em %s" % proj)
-        rc, _, err = run(["lake", "build", "AutoMathlib"], cwd=proj, timeout=240)
+        if show:  # dentro de uma tarefa: mostra a saída e o ⏳, sem limite curto
+            ok = sh(["lake", "build", "AutoMathlib"], cwd=proj, watch=[os.path.join(proj, ".lake", "build")])()
+            rc, err = (0 if ok else 1), ""
+        else:
+            rc, _, err = run(["lake", "build", "AutoMathlib"], cwd=proj, timeout=1800)
         LAKE_ENV_CACHE.pop(proj, None)
         if rc != 0:
             log("mathlib", "falha ao compilar AutoMathlib: %s" % err[:200])
             return False
     return os.path.isfile(olean)
+
+def project_toolchain(proj):
+    try:
+        with open(os.path.join(proj, "lean-toolchain"), encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+def pin_toolchain(env, proj):
+    """Garante que o Lean usado com a Mathlib é o MESMO da pasta da Mathlib (o do lean-toolchain).
+    No Windows, o executável é procurado no PATH do próprio app (não no PATH dado ao processo); sem isto,
+    o 'lean' padrão (ex.: 4.36) tentaria ler a Mathlib compilada para outro Lean (ex.: 4.37) → 'incompatible header'."""
+    tc = project_toolchain(proj)
+    exe = None
+    if tc:
+        env["ELAN_TOOLCHAIN"] = tc  # o elan respeita esta variável
+        elan_home = os.environ.get("ELAN_HOME") or os.path.join(os.path.expanduser("~"), ".elan")
+        d = os.path.join(elan_home, "toolchains", tc.replace("/", "--").replace(":", "---"), "bin")
+        for n in ("lean.exe", "lean") if os.name == "nt" else ("lean",):
+            if os.path.isfile(os.path.join(d, n)):
+                exe = os.path.join(d, n)
+                break
+    if not exe:
+        exe = shutil.which("lean", path=env.get("PATH"))
+    if exe:
+        env["QED_LEAN"] = exe
+    return env
 
 def get_lake_env(proj):
     if not proj:
@@ -399,6 +488,7 @@ def get_lake_env(proj):
             for k in ("LEAN_PATH", "LEAN_SRC_PATH", "PATH", "DYLD_LIBRARY_PATH", "LD_LIBRARY_PATH"):
                 if k in low:
                     env[k] = low[k]
+            pin_toolchain(env, proj)
             LAKE_ENV_CACHE[proj] = env
             return env
     return None
@@ -509,8 +599,16 @@ def start_job(name, steps, auto=False, on_done=None):
         if JOB["running"]:
             return False
         set_cancel(False)
-        JOB.update(name=name, running=True, ok=None, auto=auto)
+        JOB.update(name=name, running=True, ok=None, auto=auto, logfile="")
         JOB["lines"].clear()
+    try:
+        os.makedirs(CACHE_ROOT, exist_ok=True)
+        lf = os.path.join(CACHE_ROOT, "tarefa-" + re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:40] + ".log")
+        with open(lf, "w", encoding="utf-8") as f:
+            f.write("QED Studio %s · %s · %s\n%s\n" % (APP_VERSION, name, time.strftime("%Y-%m-%d %H:%M"), platform.platform()))
+        JOB["logfile"] = lf
+    except OSError:
+        pass
     def work():
         ok = True
         try:
@@ -530,6 +628,8 @@ def start_job(name, steps, auto=False, on_done=None):
             except Exception:
                 pass
             ok = False
+        if ok:
+            MATHLIB_BROKEN["why"] = ""
         try:
             lsp_reset()
         except Exception:
@@ -637,8 +737,34 @@ def job_install():
 
 def job_mathlib(name="mathlib_pronto", auto=False, cache_only=False, olean_only=False):
     name = "".join(c for c in (name or "") if c.isalnum() or c in "_-") or "mathlib_pronto"
-    base = ARGS.project or os.path.join(os.path.expanduser("~"), "lean-projetos")
+    base = mathlib_base()
     proj = os.path.join(base, name)
+    def stop_lean():
+        # No Windows, um Lean aberto prende os arquivos da Mathlib e o download do cache falha.
+        lsp_reset(sync=True)
+        _WARM["t"] = time.time()
+        ws = ARGS.project or ""
+        if os.name == "nt" and ws and not _path_is_safe(ws) and base != ws:
+            job_log("ℹ Sua pasta tem espaço ou acento no caminho (%s). O Lean no Windows falha com esses caminhos, "
+                    "então a Mathlib vai para %s. Seus arquivos continuam onde estão." % (ws, base))
+        job_log("Pasta da Mathlib: " + proj)
+        return True
+    def check_cache():
+        n = mathlib_oleans(proj)
+        if n >= 2500:
+            job_log("✔ Cache conferido: arquivos compilados da Mathlib presentes.")
+            return True
+        job_log("⚠ O cache veio incompleto (%d arquivos). Baixando de novo, à força (lake exe cache get!)…" % n)
+        lsp_reset(sync=True)
+        sh(["lake", "exe", "cache", "get!"], cwd=proj, watch=mathlib_watch_dirs(proj), env=_git_env())()
+        n = mathlib_oleans(proj)
+        if n >= 2500:
+            job_log("✔ Cache conferido.")
+            return True
+        job_log("✖ O cache da Mathlib não foi baixado (%d arquivos). Causas comuns no Windows: antivírus bloqueando a "
+                "extração (use 🛡 Acelerar no Check-up), internet instável ou VPN (ex.: Cloudflare WARP). "
+                "O registro completo está em %s." % (n, JOB.get("logfile") or "debug.log"))
+        return False
     def need_git():
         ok = bool(shutil.which("git"))
         if not ok:
@@ -647,8 +773,11 @@ def job_mathlib(name="mathlib_pronto", auto=False, cache_only=False, olean_only=
     def mk():
         os.makedirs(base, exist_ok=True)
         if os.path.isdir(proj) and (os.path.isfile(os.path.join(proj, "lakefile.toml")) or os.path.isfile(os.path.join(proj, "lakefile.lean"))):
-            job_log("Pasta já existe, reaproveitando: " + proj)
-            return True
+            if os.path.isdir(os.path.join(proj, ".lake", "packages", "mathlib", "Mathlib")):
+                job_log("Pasta já existe, reaproveitando: " + proj)
+                return True
+            job_log("⚠ A pasta de uma tentativa anterior ficou incompleta (sem o código da Mathlib). Atualizando as dependências (lake update)…")
+            return sh(["lake", "update"], cwd=proj, watch=mathlib_watch_dirs(proj), env=_git_env())()
         job_log("ℹ Primeira vez: baixa o Lean da versão da Mathlib, o código da Mathlib (GitHub) e o cache já compilado "
                 "(~5 GB no disco). Leva de 10 a 40 min, dependendo da internet; o progresso aparece abaixo.")
         if os.name == "nt":
@@ -658,7 +787,7 @@ def job_mathlib(name="mathlib_pronto", auto=False, cache_only=False, olean_only=
                   watch=mathlib_watch_dirs(proj), env=_git_env())()
     def precompile():
         job_log("Gerando módulo pré-compilado leve (AutoMathlib.olean)…")
-        if not setup_auto_mathlib(proj, build=True):
+        if not setup_auto_mathlib(proj, build=True, show=True):
             job_log("✖ Falha ao pré-compilar AutoMathlib.olean. Confira se o cache do Mathlib foi baixado corretamente.")
             log("mathlib", "falha na pré-compilação de AutoMathlib.olean em %s" % proj)
             return False
@@ -671,20 +800,24 @@ def job_mathlib(name="mathlib_pronto", auto=False, cache_only=False, olean_only=
     if olean_only:
         target_proj = find_mathlib_project() or proj
         return start_job("compilar AutoMathlib.olean", [
-            ("Compilando módulo leve AutoMathlib.olean", lambda: setup_auto_mathlib(target_proj, build=True)),
+            ("Fechando o Lean", lambda: (lsp_reset(sync=True) or True)),
+            ("Compilando módulo leve AutoMathlib.olean", lambda: setup_auto_mathlib(target_proj, build=True, show=True)),
             ("Atualizando cache de ambiente", lambda: (get_lake_env(target_proj) is not None or True))
         ], auto=auto)
     if cache_only:
         target_proj = find_mathlib_project() or proj
         return start_job("atualizar cache Mathlib", [
             ("Verificando git", need_git),
+            ("Fechando o Lean", lambda: (lsp_reset(sync=True) or True)),
             ("Baixando cache atualizado (lake exe cache get)", sh(["lake", "exe", "cache", "get"], cwd=target_proj, watch=mathlib_watch_dirs(target_proj), env=_git_env())),
-            ("Recompilando AutoMathlib.olean", lambda: setup_auto_mathlib(target_proj, build=True))
+            ("Recompilando AutoMathlib.olean", lambda: setup_auto_mathlib(target_proj, build=True, show=True))
         ], auto=auto)
     return start_job("preparar pasta Mathlib", [
         ("Verificando git", need_git),
+        ("Fechando o Lean e escolhendo a pasta", stop_lean),
         ("Criando a pasta pronta " + name, mk),
-        ("Baixando o cache pré-compilado do Mathlib", sh(["lake", "exe", "cache", "get"], cwd=proj, watch=mathlib_watch_dirs(proj), env=_git_env())),
+        ("Baixando o cache pré-compilado do Mathlib", lambda: sh(["lake", "exe", "cache", "get"], cwd=proj, watch=mathlib_watch_dirs(proj), env=_git_env())() or True),
+        ("Conferindo o cache", check_cache),  # se o download falhou, tenta de novo à força e explica
         ("Pré-compilando ambiente leve (AutoMathlib)", precompile),
         ("Concluindo configuração", done)
     ], auto=auto)
@@ -1208,6 +1341,7 @@ def status(project):
         "mathlib_ready": ml_ready,
         "auto_mathlib_olean": olean_ok,
         "mathlib_preparing": bool(JOB["running"] and "Mathlib" in JOB["name"]),
+        "mathlib_broken": MATHLIB_BROKEN["why"],
         "lake_project": ml_ready or bool(project and (os.path.isfile(os.path.join(project, "lakefile.lean")) or os.path.isfile(os.path.join(project, "lakefile.toml")))),
         "ram_gb": detect_ram_gb(),
         "ollama_installed": bool(ollama_exe()),
@@ -1282,7 +1416,7 @@ class LeanLSP:
         self.key = key
         self.work = os.path.join(CACHE_ROOT, "lsp-work")
         os.makedirs(self.work, exist_ok=True)  # pasta SEM lakefile: o servidor usa o LEAN_PATH dado
-        self.proc = subprocess.Popen(["lean", "--server", "-Dserver.reportDelayMs=20"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        self.proc = subprocess.Popen([env.get("QED_LEAN") or "lean", "--server", "-Dserver.reportDelayMs=20"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                      stderr=subprocess.DEVNULL, env=env, cwd=self.work)
         self.wlock = threading.Lock()
         self.state = threading.Lock()
@@ -1544,12 +1678,25 @@ def _lsp_messages(diags, offset):
     msgs.sort(key=lambda m: (m["line"], m["col"]))
     return msgs
 
+MATHLIB_BROKEN = {"why": ""}
+_ML_BROKEN_RE = re.compile(r"incompatible header|unknown module prefix 'AutoMathlib'|failed to read file '[^']*\.olean'|object file .* does not exist|could not find native implementation", re.I)
+
+def _mathlib_broke(r, prep):
+    """A Mathlib automática quebrou (versão do Lean diferente, arquivos faltando…)? Só conta erro no cabeçalho."""
+    if not prep or not prep.get("mathlib") or prep.get("offset", 0) < 1 or not isinstance(r, dict):
+        return ""
+    for m in r.get("messages") or []:
+        if m.get("sev") == "error" and m.get("line", 9) <= 1 and _ML_BROKEN_RE.search(m.get("text", "")):
+            return m["text"].split("\n")[0][:240]
+    return ""
+
 def _prepare(code, project):
     """Decide Mathlib/ambiente e monta o texto efetivo (com 'import AutoMathlib' quando for o caso)."""
     project = project or ""
     disabled_in_file = file_disables_mathlib(code)
     has_explicit_mathlib_import = bool(re.search(r"^\s*import\s+Mathlib\b", code, re.M))
-    want_ml = (bool(getattr(ARGS, "auto_mathlib", True)) or has_explicit_mathlib_import) and not disabled_in_file
+    auto_ok = bool(getattr(ARGS, "auto_mathlib", True)) and not MATHLIB_BROKEN["why"]  # Mathlib quebrada: arquivos simples seguem sem ela
+    want_ml = (auto_ok or has_explicit_mathlib_import) and not disabled_in_file
     ml_proj = find_mathlib_project() if want_ml else ""
     ml_ready = has_mathlib_cache(ml_proj)
     active_proj = project or (ml_proj if ml_ready else "")
@@ -1601,8 +1748,8 @@ _WARM = {"t": 0.0, "busy": False}
 def prewarm():
     """Aquece o Lean em segundo plano: inicia o servidor persistente e carrega os imports (Mathlib) no cache do sistema,
     para que a primeira verificação do usuário não pague o custo de abrir os .olean. Só roda o Lean local (sem rede)."""
-    if _WARM["busy"] or time.time() - _WARM["t"] < 600:
-        return False
+    if _WARM["busy"] or time.time() - _WARM["t"] < 600 or JOB.get("running"):
+        return False  # durante instalações o Lean não pode prender arquivos da Mathlib (Windows)
     if not getattr(ARGS, "fast_check", True) or not shutil.which("lean"):
         return False
     _WARM["busy"] = True
@@ -1662,15 +1809,33 @@ def goal_fast(code, project, doc_key, line):
     return {"ok": True, "before": before, "after": after, "messages": r["messages"], "secs": r["secs"], "engine": "servidor"}
 
 def check(code, project, doc_key=None):
+    r = _check_once(code, project, doc_key)
+    if not MATHLIB_BROKEN["why"]:
+        why = _mathlib_broke(r, r.get("_prep") if isinstance(r, dict) else None)
+        if why:
+            MATHLIB_BROKEN["why"] = why
+            log("mathlib", "Mathlib automática desligada nesta sessão: " + why)
+            lsp_reset()
+            r = _check_once(code, project, doc_key)
+    if isinstance(r, dict):
+        r.pop("_prep", None)
+    return r
+
+def _check_once(code, project, doc_key=None):
+    prep = _prepare(code, project)
     try:
-        r = check_fast(code, project, doc_key=doc_key)
+        r = check_fast(code, project, doc_key=doc_key, prep=prep)
         r.pop("_srv", None)
         r.pop("_uri", None)
+        r["_prep"] = prep
         return r
     except Exception as e:
         if getattr(ARGS, "fast_check", True) and shutil.which("lean"):
             log("lean", "verificação rápida indisponível (%s); usando o modo clássico" % e)
-    return check_cli(code, project)
+    r = check_cli(code, project)
+    if isinstance(r, dict):
+        r["_prep"] = prep
+    return r
 
 def check_cli(code, project):
     project = project or ""
@@ -1679,7 +1844,8 @@ def check_cli(code, project):
 
     disabled_in_file = file_disables_mathlib(code)
     has_explicit_mathlib_import = bool(re.search(r"^\s*import\s+Mathlib\b", code, re.M))
-    want_ml = (bool(getattr(ARGS, "auto_mathlib", True)) or has_explicit_mathlib_import) and not disabled_in_file
+    auto_ok = bool(getattr(ARGS, "auto_mathlib", True)) and not MATHLIB_BROKEN["why"]  # Mathlib quebrada: arquivos simples seguem sem ela
+    want_ml = (auto_ok or has_explicit_mathlib_import) and not disabled_in_file
 
     ml_proj = find_mathlib_project() if want_ml else ""
     ml_ready = has_mathlib_cache(ml_proj)
@@ -1704,7 +1870,7 @@ def check_cli(code, project):
 
         env = get_lake_env(active_proj) if active_proj else None
         if env is not None:
-            cmd = ["lean", "--json", path]
+            cmd = [env.get("QED_LEAN") or "lean", "--json", path]
             cwd = active_proj
         elif active_proj:
             cmd = ["lake", "env", "lean", "--json", path]
@@ -2971,7 +3137,7 @@ class H(BaseHTTPRequestHandler):
             if host not in ("127.0.0.1", "localhost", "::1"):
                 return False
         return (self.headers.get("content-type") or "").lower().startswith("application/json")
-    def read_json(self, limit=4000000):
+    def _parse_body(self, limit=4000000):
         try:
             n = int(self.headers.get("content-length", 0) or 0)
             if n < 0 or n > limit:
@@ -2980,7 +3146,22 @@ class H(BaseHTTPRequestHandler):
             return d if isinstance(d, dict) else None
         except Exception:
             return None
+    def read_json(self, limit=4000000):
+        self._body_read = True
+        return self._parse_body(limit)
+    def _drain_body(self):
+        """No Windows, responder sem ler o corpo do pedido faz o sistema cortar a conexão (o cliente não vê o 403)."""
+        if getattr(self, "_body_read", False) or self.command != "POST":
+            return
+        self._body_read = True
+        try:
+            n = int(self.headers.get("content-length", 0) or 0)
+            if 0 < n <= 1000000:
+                self.rfile.read(n)
+        except Exception:
+            pass
     def send(self, obj, code=200, ctype="application/json"):
+        self._drain_body()
         b = obj if isinstance(obj, bytes) else json.dumps(obj, ensure_ascii=False).encode("utf-8")
         self.send_response(code); self.send_header("content-type", ctype + "; charset=utf-8")
         self.send_header("cache-control", "no-store"); self.send_header("x-content-type-options", "nosniff")
@@ -3652,7 +3833,7 @@ def windows_defender_speedup():
         return {"error": "Disponível só no Windows."}
     home = os.path.expanduser("~")
     paths = [os.environ.get("ELAN_HOME") or os.path.join(home, ".elan"),
-             ARGS.project or os.path.join(home, "lean-projetos"),
+             ARGS.project or os.path.join(home, "lean-projetos"), mathlib_base(),
              os.path.join(home, ".cache", "mathlib"), CACHE_ROOT]
     q = ",".join("'" + p.replace("'", "''") + "'" for p in paths)
     ps = "Add-MpPreference -ExclusionPath " + q
@@ -4681,6 +4862,7 @@ function pfItems(s){
   const J=b=>()=>runJobAction(b),ml=s.mathlib_ready?(s.auto_mathlib_olean?"ok":"wa"):"wa";
   return[
     {st:s.lean?"ok":"wa",t:"Motor Lean 4 (lean / elan)",d:s.lean?s.lean:"Não encontrado — necessário para verificar provas e missões.",b:s.lean?[]:[["⬇ Instalar Lean 4",J({kind:"install"}),1]]},
+    ...(s.mathlib_broken?[{st:"wa",t:"Mathlib com problema (desligada nesta sessão)",d:"As provas sem import seguem funcionando, sem a Mathlib. Erro do Lean: "+s.mathlib_broken+" · Use “Refazer” abaixo; se continuar, rode Mathlib.bat (ferramentas) e envie o relatório.",b:[]}]:[]),
     {st:ml,t:"Biblioteca Mathlib (mathlib_pronto + AutoMathlib.olean)",d:(!s.mathlib_ready?"Pasta mathlib_pronto ainda não preparada (baixa o cache pré-compilado, alguns GB).":"Pronta em "+s.mathlib_project+(s.auto_mathlib_olean?" · AutoMathlib.olean pré-compilado":" · AutoMathlib.olean ainda não compilado (verificações mais lentas)"))+(s.auto_mathlib?"":" · ⏸ Mathlib automático pausado"),
      b:!s.mathlib_ready?[["⬇ Preparar Mathlib",J({kind:"mathlib",name:"mathlib_pronto"}),1]]:[[s.auto_mathlib_olean?"⚡ Recompilar AutoMathlib":"⚡ Compilar AutoMathlib",J({kind:"mathlib",olean_only:true}),!s.auto_mathlib_olean]]},
     {st:s.ai_ready?"ok":"op",t:"IA Gratuita Local (Ollama + modelo recomendado)",d:s.ai_ready?"Configurada: "+s.ai:(s.ai&&s.ollama_installed?"Ollama instalado · modelo "+s.ollama_rec+" ainda não baixado (~1–2 GB, gratuito) · RAM: "+s.ram_gb+" GB":"")||"RAM detectada: "+s.ram_gb+" GB · recomendado: "+s.ollama_rec+" · "+(s.ollama_up?"serviço Ollama ativo":s.ollama_installed?"Ollama instalado (parado)":"Ollama não instalado")+" · sem chave de API e sem senha de administrador",b:s.ai_ready?[]:[[s.ollama_installed?"⬇ Baixar modelo e ativar":"⬇ Instalar IA Gratuita",J({kind:"ollama"}),0]]},

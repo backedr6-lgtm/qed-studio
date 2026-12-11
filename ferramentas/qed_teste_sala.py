@@ -196,18 +196,27 @@ def modo_local(app_path):
     st, r, _ = call(ba, "/api/session/fetch", {"code": code})
     check(F, "Aluno recebe a trilha", (r.get("track") or {}).get("n") == "Trilha de teste", "", str(r)[:200])
 
+    falhas_sinal = []
+
     def beat(sid, name, **k):
         p = {"student_id": sid, "name": name}
         p.update(k)
-        return call(ba, "/api/class/beat", {"code": code, "payload": p})[1]
+        st, r, dt = call(ba, "/api/class/beat", {"code": code, "payload": p})
+        if not r.get("ok"):
+            falhas_sinal.append("%s: HTTP %s %s" % (name, st, str(r)[:200]))
+        return r
 
     beat("a2", "Com erro", fail_streak=4, last_error="linha 2: type mismatch")
     beat("a3", "Parado", idle_s=400)
     beat("a4", "Minimizado", hidden=True)
     beat("a5", "Ajuda", help=True, help_at=1234, help_text="travei")
     beat("a6", "Sumiu")
+    if falhas_sinal:
+        reg(F, "Sinais dos alunos simulados", "FALHOU", " | ".join(falhas_sinal)[:900])
     with P.SESSIONS_LOCK:
-        P.ACTIVE_SESSIONS[code]["students"]["a6"]["last_seen"] -= 120
+        rec = P.ACTIVE_SESSIONS[code]["students"].get("a6")
+        if rec:
+            rec["last_seen"] -= 120
     s = call(bp, "/api/class/state?code=" + code)[1]
     got = {u["name"]: u["status"] for u in s.get("students", [])}
     esp = {"Aluno Teste": "ativo", "Com erro": "dificuldade", "Parado": "parado", "Minimizado": "fora", "Ajuda": "ajuda", "Sumiu": "offline"}

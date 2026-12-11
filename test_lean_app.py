@@ -248,6 +248,59 @@ class TestFilesystemHelpers(unittest.TestCase):
         os.remove(p)
 
 
+class TestMathlibSetup(unittest.TestCase):
+    def test_windows_unsafe_paths(self):
+        self.assertFalse(app._path_is_safe(r"C:\Users\Edvaldo Reis\lean-projetos"))
+        self.assertFalse(app._path_is_safe(r"C:\Users\José\lean-projetos"))
+        self.assertTrue(app._path_is_safe(r"C:\QED"))
+
+    def test_pin_toolchain_uses_project_lean(self):
+        """O Lean usado com a Mathlib tem que ser o da pasta da Mathlib, não o padrão (senão: 'incompatible header')."""
+        eh = tempfile.mkdtemp()
+        tc = "leanprover/lean4:v4.99.0-rc1"
+        b = os.path.join(eh, "toolchains", "leanprover--lean4---v4.99.0-rc1", "bin")
+        os.makedirs(b)
+        exe = os.path.join(b, "lean.exe" if os.name == "nt" else "lean")
+        open(exe, "w").close()
+        proj = tempfile.mkdtemp()
+        with open(os.path.join(proj, "lean-toolchain"), "w") as f:
+            f.write(tc + "\n")
+        old = os.environ.get("ELAN_HOME")
+        os.environ["ELAN_HOME"] = eh
+        try:
+            env = app.pin_toolchain({"PATH": ""}, proj)
+        finally:
+            if old is None:
+                os.environ.pop("ELAN_HOME", None)
+            else:
+                os.environ["ELAN_HOME"] = old
+        self.assertEqual(env["QED_LEAN"], exe)
+        self.assertEqual(env["ELAN_TOOLCHAIN"], tc)
+
+    def test_broken_mathlib_does_not_break_simple_files(self):
+        prep = {"mathlib": True, "offset": 1}
+        bad = {"messages": [{"line": 1, "sev": "error", "text": "failed to read file 'c:\\x\\Init.olean', incompatible header"}]}
+        self.assertTrue(app._mathlib_broke(bad, prep))
+        self.assertFalse(app._mathlib_broke(bad, {"mathlib": True, "offset": 0}))  # import escrito pelo aluno: não desliga nada
+        self.assertFalse(app._mathlib_broke({"messages": [{"line": 3, "sev": "error", "text": "type mismatch"}]}, prep))
+
+    def test_no_build_from_source_without_cache(self):
+        """Sem o cache da Mathlib, nunca chamar 'lake build' (compilaria a Mathlib inteira por horas)."""
+        d = tempfile.mkdtemp()
+        os.makedirs(os.path.join(d, ".lake", "packages", "mathlib", "Mathlib", "Tactic"))
+        open(os.path.join(d, ".lake", "packages", "mathlib", "Mathlib", "Tactic", "Ring.lean"), "w").close()
+        open(os.path.join(d, "lakefile.toml"), "w").close()
+        self.assertEqual(app.mathlib_oleans(d), 0)
+        called = []
+        orig = app.run
+        app.run = lambda cmd, **k: (called.append(cmd), (0, "", ""))[1]
+        try:
+            self.assertFalse(app.setup_auto_mathlib(d, build=True))
+        finally:
+            app.run = orig
+        self.assertFalse(any("build" in c for c in called), called)
+
+
 class TestJobs(unittest.TestCase):
     """Tarefas (instalar Lean/Mathlib/IA): o registro tem que aparecer e a tarefa tem que terminar."""
     def wait(self):
@@ -480,7 +533,8 @@ class TestHTTP(Workspace):
         self.assertEqual(self.call("/api/config", {"ai": "ollama", "model": "qwen2.5-coder:1.5b"})[0], 200)
         with open(app.cfg_path()) as f:
             self.assertEqual(json.load(f)["model"], "qwen2.5-coder:1.5b")
-        self.assertEqual(oct(os.stat(app.cfg_path()).st_mode & 0o777), "0o600")
+        if os.name != "nt":  # no Windows não existe esse tipo de permissão
+            self.assertEqual(oct(os.stat(app.cfg_path()).st_mode & 0o777), "0o600")
 
     @unittest.skipUnless(shutil.which("lean"), "Lean não instalado")
     def test_fast_server_check_and_goal(self):

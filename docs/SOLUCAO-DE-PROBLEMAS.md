@@ -28,7 +28,7 @@ O script não altera seus arquivos: usa uma pasta temporária.
 | Sintoma | O que fazer |
 |---|---|
 | "Lean não encontrado" | Check-up → **⬇ Instalar Lean 4**. Depois reabra o programa |
-| Mathlib não instala no Windows | Instale o Git (`winget install Git.Git`), use 🛡 **Acelerar** no Check-up e tente de novo. O log da tarefa mostra ⏳ com o tempo e os GB já baixados. A primeira instalação leva de 10 a 40 min |
+| Mathlib não instala no Windows | Feche o QED Studio e o VS Code e rode **`Mathlib.bat`** (pasta de ferramentas): ele instala mostrando tudo e gera `qed-mathlib-windows.md` para o suporte. Antes, instale o Git (`winget install Git.Git`), use 🛡 **Acelerar** no Check-up e desligue VPN (ex.: Cloudflare WARP). Com espaço ou acento no nome de usuário, a Mathlib vai para `C:\QED`. O log da tarefa mostra ⏳ com o tempo e os GB já baixados. A primeira instalação leva de 10 a 40 min |
 | A janela abre no Edge (Windows) | Falta o WebView2 Runtime (comum só no Windows 10). Instale-o pelo site da Microsoft e reabra o programa |
 | Windows bloqueou o `.exe` | *Mais informações → Executar assim mesmo*; ou use o `.bat` alternativo |
 | Antivírus removeu o `.exe` | Restaure e adicione exceção, ou use `python lean_app.py` |

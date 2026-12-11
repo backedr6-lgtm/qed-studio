@@ -8,6 +8,7 @@ Os scripts usam só o Python que já vem com o QED Studio (no Windows) ou o `pyt
 | Sala de Aula num computador só | `Sala-Local.bat` | `./sala-local.sh` | `qed-sala-local-*.md` |
 | Sala entre dois computadores, lado do professor | `Sala-Professor.bat` | `./sala-professor.sh` | `qed-sala-professor-*.md` |
 | Sala entre dois computadores, lado do aluno | `Sala-Aluno.bat` | `./sala-aluno.sh` | `qed-sala-aluno-*.md` |
+| **Instalar a Mathlib mostrando tudo** (feche o QED Studio antes) | `Mathlib.bat` | `./mathlib.sh` | `qed-mathlib-*.md` |
 | Só o diagnóstico | `Diagnostico.bat` | `python3 qed_diagnostico.py` | `qed-relatorio-*.md` |
 | Só as telas | `Visual.bat` | `python3 qed_visual.py` | `qed-visual-*.zip` |
 
