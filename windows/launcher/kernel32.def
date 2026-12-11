@@ -1,10 +1,19 @@
 LIBRARY kernel32.dll
 EXPORTS
 GetModuleFileNameW
+GetModuleHandleW
 GetCommandLineW
 CreateProcessW
 SetEnvironmentVariableW
+GetEnvironmentVariableW
 GetFileAttributesW
 CloseHandle
 ExitProcess
 GetLastError
+LoadLibraryExW
+GetProcAddress
+FindFirstFileW
+FindNextFileW
+FindClose
+CreateFileW
+CreateDirectoryW

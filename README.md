@@ -1,7 +1,7 @@
 # QED Studio
 
 Ambiente local para ensinar e praticar **Lean 4 + Mathlib**: missões interativas, verificação rápida de provas,
-modo projetor para aulas, Estúdio do Professor (trilhas e sessões) e IA local opcional (Ollama).
+modo projetor para aulas, **Sala de Aula ao vivo** (o professor abre uma sala, os alunos a encontram na rede e o painel mostra cada um em tempo real) e IA local opcional (Ollama).
 Um único arquivo Python (`lean_app.py`), só biblioteca padrão, Python 3.8+.
 
 ## Instalar
@@ -26,8 +26,9 @@ Autor: Edvaldo Reis. Licença [MIT](LICENSE). O Python embutido, o Lean e a Math
 
 ## Documentação
 - [Manual de uso](docs/MANUAL.md)
-- [Guia do professor (Estúdio e Sala)](docs/GUIA-DO-PROFESSOR.md)
+- [Guia do professor (Sala de Aula)](docs/GUIA-DO-PROFESSOR.md)
 - [Instalação (Windows e Linux)](docs/INSTALACAO.md)
 - [Solução de problemas e perguntas frequentes](docs/SOLUCAO-DE-PROBLEMAS.md)
+- [Ferramentas de teste](ferramentas/): bateria completa, diagnóstico, verificação visual e teste da Sala de Aula entre dois computadores
 - [Segurança e privacidade](docs/SEGURANCA-E-PRIVACIDADE.md)
 - [Como contribuir](CONTRIBUTING.md) · [Histórico de versões](CHANGELOG.md)

@@ -4,8 +4,12 @@
 Uso:  python3 test_lean_app.py            (procura lean_app.py ao lado, ou /usr/lib/qed-studio/lean_app.py)
       QED_APP=/caminho/lean_app.py python3 test_lean_app.py -v
 """
-import base64, ctypes, ctypes.util, importlib.util, io, json, os, shutil, sys, tarfile, tempfile, threading, types, unittest, urllib.error, urllib.request, zlib
+import base64, ctypes, time, ctypes.util, importlib.util, io, json, os, shutil, sys, tarfile, tempfile, threading, types, unittest, urllib.error, urllib.request, zlib
 
+# Com o Lean instalado pelo elan, o elan procura as ferramentas em ~/.elan: aponta para a pasta real ANTES de trocar o HOME.
+_REAL_ELAN = os.path.join(os.path.expanduser("~"), ".elan")
+if not os.environ.get("ELAN_HOME") and os.path.isdir(_REAL_ELAN):
+    os.environ["ELAN_HOME"] = _REAL_ELAN
 # Isola HOME/config ANTES de importar o app, para não tocar na configuração real do usuário.
 _HOME = tempfile.mkdtemp(prefix="qedtest-home-")
 os.environ["HOME"] = _HOME
@@ -35,10 +39,10 @@ class Workspace(unittest.TestCase):
         app._MLDIR_CACHE.clear()
         ml = os.path.join(self.ws, "mathlib_pronto")
         os.makedirs(ml)
-        with open(os.path.join(ml, "lakefile.toml"), "w") as f:
+        with open(os.path.join(ml, "lakefile.toml"), "w", encoding="utf-8") as f:
             f.write('[[require]]\nname = "mathlib"\n')
         os.makedirs(os.path.join(self.ws, "aulas", "sub"))
-        with open(os.path.join(self.ws, "aulas", "a.lean"), "w") as f:
+        with open(os.path.join(self.ws, "aulas", "a.lean"), "w", encoding="utf-8") as f:
             f.write("theorem t : 1 = 1 := rfl\n")
         with app.SESSIONS_LOCK:
             app.ACTIVE_SESSIONS.clear()
@@ -73,7 +77,22 @@ class TestCrypto(unittest.TestCase):
 
     def test_session_code_format(self):
         c = app.make_session_code("curso", "Cálculo 1!")
-        self.assertRegex(c, r"^QED-CURSO-[A-Z0-9]{1,8}-[A-Z2-9]{6}$")
+        self.assertRegex(c, r"^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$")  # sem 0/O/1/I
+        self.assertEqual(app.norm_code(" " + c.replace("-", "").lower()), c)
+        self.assertEqual(app.norm_code("QED-AULA-X-ABC234"), "QED-AULA-X-ABC234")  # códigos antigos continuam valendo
+        self.assertEqual(app.norm_code("k7q2zx9m"), "K7Q2-ZX9M")
+
+    def test_code_carries_teacher_path(self):
+        for ip, port in (("192.168.15.42", 8877), ("10.20.3.250", 8884), ("172.20.0.9", 8892)):
+            c = app.make_session_code(ip=ip, port=port)
+            a = [int(x) for x in ip.split(".")]
+            self.assertEqual(app.code_address(c), ((a[2] << 8) | a[3], port))
+            self.assertEqual(app.code_address(c.lower().replace("-", " ")), app.code_address(c))
+            self.assertEqual(app.code_address(c.lower()), app.code_address(c))
+        self.assertIsNone(app.code_address("K7Q2-ZX9M"))
+        # códigos diferentes do mesmo professor não se parecem (o endereço vai embaralhado com o segredo)
+        cs = [app.make_session_code(ip="192.168.0.10", port=8877) for _ in range(5)]
+        self.assertEqual(len({c[-4:] for c in cs}), 5)
 
 
 class TestOpenTrack(unittest.TestCase):
@@ -136,7 +155,7 @@ class TestProtection(Workspace):
     def test_contains_protected(self):
         self.assertFalse(app.contains_protected(os.path.join(self.ws, "aulas")))
         os.makedirs(os.path.join(self.ws, "aulas", "sub", "proj"))
-        open(os.path.join(self.ws, "aulas", "sub", "proj", "lakefile.lean"), "w").close()
+        open(os.path.join(self.ws, "aulas", "sub", "proj", "lakefile.lean"), "w", encoding="utf-8").close()
         self.assertTrue(app.contains_protected(os.path.join(self.ws, "aulas")))
 
     def test_safe_path(self):
@@ -182,7 +201,7 @@ class TestFilesystemHelpers(unittest.TestCase):
 
     def test_safe_extract_rejects_traversal(self):
         bio = io.BytesIO()
-        with tarfile.open(fileobj=bio, mode="w") as tf:
+        with tarfile.open(fileobj=bio, mode="w", encoding="utf-8") as tf:
             ti = tarfile.TarInfo("../fora.txt")
             ti.size = 1
             tf.addfile(ti, io.BytesIO(b"x"))
@@ -229,14 +248,46 @@ class TestFilesystemHelpers(unittest.TestCase):
         os.remove(p)
 
 
+class TestJobs(unittest.TestCase):
+    """Tarefas (instalar Lean/Mathlib/IA): o registro tem que aparecer e a tarefa tem que terminar."""
+    def wait(self):
+        t0 = time.time()
+        while app.JOB["running"] and time.time() - t0 < 30:
+            time.sleep(0.1)
+        self.assertFalse(app.JOB["running"])
+
+    def test_job_log_appends_and_collapses_progress(self):
+        app.JOB["lines"].clear()
+        for l in ["▶ etapa", "Downloaded: 1/100", "Downloaded: 99/100", "fim", "⏳ 1 s", "⏳ 2 s"]:
+            app.job_log(l)
+        self.assertEqual(list(app.JOB["lines"]), ["▶ etapa", "Downloaded: 99/100", "fim", "⏳ 2 s"])
+
+    def test_job_finishes_even_if_step_raises(self):
+        def boom():
+            raise RuntimeError("falha de teste")
+        self.assertTrue(app.start_job("teste", [("explode", boom)]))
+        self.wait()
+        self.assertIs(app.JOB["ok"], False)
+        self.assertTrue(any("falha de teste" in l for l in app.JOB["lines"]))
+
+    @unittest.skipIf(os.name == "nt", "usa sh")
+    def test_sh_shows_heartbeat_when_silent(self):
+        self.assertTrue(app.start_job("teste", [("quieto", app.sh(["sh", "-c", "sleep 3; echo pronto"], quiet_after=1))]))
+        self.wait()
+        lines = list(app.JOB["lines"])
+        self.assertIs(app.JOB["ok"], True)
+        self.assertTrue(any(l.startswith("⏳ Ainda trabalhando") for l in lines), lines)
+        self.assertIn("pronto", lines)
+
+
 class TestDeclIndex(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.mkdtemp(prefix="qedtest-ml-")
         os.makedirs(os.path.join(self.root, "Algebra", "Group"))
-        with open(os.path.join(self.root, "Algebra", "Group", "Basic.lean"), "w") as f:
+        with open(os.path.join(self.root, "Algebra", "Group", "Basic.lean"), "w", encoding="utf-8") as f:
             f.write("namespace X\n/-- Inverso do produto. -/\n@[to_additive]\ntheorem mul_inv_rev (a b : G) : (a * b)⁻¹ = b⁻¹ * a⁻¹ := sorry\n"
                     "@[to_additive abs_sub_le]\ntheorem mabs_div_le (a b c : G) : 1 = 1 := rfl\nprotected theorem sq_nonneg (m : Int) : 0 ≤ m ^ 2 := sorry\nend X\n")
-        with open(os.path.join(self.root, "Sq.lean"), "w") as f:
+        with open(os.path.join(self.root, "Sq.lean"), "w", encoding="utf-8") as f:
             f.write("theorem sq_nonneg (a : R) : 0 ≤ a ^ 2 := sorry\n")
         self._old = app._lean_src_roots
         app._lean_src_roots = lambda: [("Mathlib local", self.root)]
@@ -289,6 +340,77 @@ class TestHTTP(Workspace):
                 return r.status, json.loads(r.read())
         except urllib.error.HTTPError as e:
             return e.code, json.loads(e.read() or b"{}")
+
+    def test_classroom_live(self):
+        """Sala ao vivo: aluno entra (direto e pela rede), professor vê status, manda mensagem, atende pedido e troca a trilha."""
+        tr = {"n": "Aula 1", "m": [{"id": "m1", "t": "Soma"}, {"id": "m2", "t": "Indução"}]}
+        old_base = app.CODE_PORT_BASE
+        app.CODE_PORT_BASE = self.srv.server_address[1]  # a porta de teste cabe no código
+        self.addCleanup(setattr, app, "CODE_PORT_BASE", old_base)
+        code, r = self.call("/api/session/create", {"title": "Cálculo 1", "track": tr, "teacher": "Prof. Ana"})
+        self.assertEqual(code, 200)
+        cc = r["code"]
+        self.assertRegex(cc, r"^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$")
+        # o código leva até este computador: algum candidato responde à sondagem; código errado não
+        cands = app.teacher_candidates(cc)
+        self.assertTrue(any(app.probe_teacher(h, cc) is True for h in cands), cands)
+        self.assertFalse(any(app.probe_teacher(h, "ZZZZ-ZZZZ-ZZZZ") is True for h in cands))
+        self.assertEqual(app.norm_code(cc.replace("-", "").lower()), cc)
+        host = "127.0.0.1:%d" % self.srv.server_address[1]
+        base = {"student_id": "s1", "name": "Bia", "view": "missao", "where": "Aventura · Soma", "done_ids": [], "idle_s": 2}
+        code, b = self.call("/api/class/beat", {"host": host, "code": cc.replace("-", ""), "payload": base})
+        self.assertEqual((code, b.get("ok"), b.get("title"), b.get("rev")), (200, True, "Cálculo 1", 1))
+        # segundo aluno no mesmo PC (sem endereço), com dificuldade
+        self.call("/api/class/beat", {"host": "", "code": cc, "payload": {"student_id": "s2", "name": "Caio", "fail_streak": 4, "last_error": "type mismatch"}})
+        st = self.call("/api/class/state?code=" + cc)[1]
+        by = {u["name"]: u for u in st["students"]}
+        self.assertEqual((by["Bia"]["status"], by["Caio"]["status"]), ("ativo", "dificuldade"))
+        self.assertEqual(st["track_total"], 2)
+        # pedido de ajuda + conclusão de missão viram eventos; professor atende
+        self.call("/api/class/beat", {"host": host, "code": cc, "payload": dict(base, help=True, help_at=111, done_ids=["m1"])})
+        st = self.call("/api/class/state?code=" + cc)[1]
+        bia = [u for u in st["students"] if u["name"] == "Bia"][0]
+        self.assertEqual((bia["status"], bia["track_done"]), ("ajuda", 1))
+        self.assertTrue(any("concluiu Soma" in e["x"] for e in bia["events"]))
+        self.assertEqual(self.call("/api/class/ack", {"code": cc, "sid": "s1"})[0], 200)
+        self.call("/api/class/message", {"code": cc, "text": "Faltam 10 minutos!"})
+        b = self.call("/api/class/beat", {"host": host, "code": cc, "payload": dict(base, help=True, help_at=111, last_msg=0)})[1]
+        self.assertTrue(b["help_ack"])
+        self.assertEqual([m["kind"] for m in b["msgs"]], ["ack", "msg"])
+        b2 = self.call("/api/class/beat", {"host": "", "code": cc, "payload": {"student_id": "s2", "name": "Caio", "last_msg": 0}})[1]
+        self.assertEqual([m["text"] for m in b2["msgs"]], ["Faltam 10 minutos!"])  # o "visto" era só para a Bia
+        st = self.call("/api/class/state?code=" + cc)[1]
+        self.assertEqual([u["status"] for u in st["students"] if u["name"] == "Bia"], ["ativo"])
+        # trilha nova: revisão sobe e a turma recebe aviso
+        self.assertEqual(self.call("/api/class/track", {"code": cc, "track": dict(tr, n="Aula 2")})[1]["rev"], 2)
+        b = self.call("/api/class/beat", {"host": host, "code": cc, "payload": dict(base, last_msg=2)})[1]
+        self.assertEqual((b["rev"], b["msgs"][-1]["kind"]), (2, "track"))
+        # código errado não entra; o professor pode tirar um aluno da lista
+        bad = self.call("/api/class/beat", {"host": host, "code": "ZZZZ-ZZZZ", "payload": base})[1]
+        self.assertIn("error", bad)
+        req = urllib.request.Request(self.base + "/api/class/ping", data=json.dumps({"code": cc, "packet": app.encrypt_session_packet("ERRA-DO22", base)}).encode(), headers={"content-type": "application/json"})
+        with self.assertRaises(urllib.error.HTTPError) as cm:
+            urllib.request.urlopen(req)
+        self.assertEqual(cm.exception.code, 403)
+        self.assertTrue(self.call("/api/class/remove", {"code": cc, "sid": "s2"})[1]["ok"])
+        self.assertEqual(len(self.call("/api/class/state?code=" + cc)[1]["students"]), 1)
+        nc = self.call("/api/class/netcheck", {})[1]
+        self.assertTrue(nc["port_in_code"])
+        # aula encerrada: a sondagem diz "ended" (o aluno é avisado em vez de ficar tentando)
+        self.call("/api/session/close", {"code": cc, "archive": False})
+        self.assertEqual(app.probe_teacher("127.0.0.1:%d" % self.srv.server_address[1], cc), "ended")
+
+    def test_class_status_rules(self):
+        now = 1000.0
+        f = lambda **k: app.class_status(dict({"last_seen": now}, **k), now)
+        self.assertEqual(f(), "ativo")
+        self.assertEqual(app.class_status({"last_seen": now - 100}, now), "offline")
+        self.assertEqual(f(idle_s=200), "parado")
+        self.assertEqual(f(hidden=True), "fora")
+        self.assertEqual(f(stuck_s=400), "dificuldade")
+        self.assertEqual(f(help=True, help_at=5), "ajuda")
+        self.assertEqual(f(help=True, help_at=5, ack_for=5), "ativo")
+        self.assertEqual(app.class_status({"name": "antigo"}, now), "pacote")
 
     def test_status_and_job(self):
         code, s = self.call("/api/status")
@@ -349,7 +471,10 @@ class TestHTTP(Workspace):
 
     def test_config_validation(self):
         self.assertEqual(self.call("/api/config", {"ai": "nada"})[0], 400)
-        self.assertEqual(self.call("/api/config", {"ai": "", "workspace": "/etc"})[0], 400)
+        sysdir = os.environ.get("SystemRoot", r"C:\Windows") if os.name == "nt" else "/etc"
+        self.assertEqual(self.call("/api/config", {"ai": "", "workspace": sysdir})[0], 400)
+        self.assertTrue(app.unsafe_workspace(sysdir))
+        self.assertFalse(app.unsafe_workspace(os.path.join(os.path.expanduser("~"), "lean-projetos")))
         self.assertEqual(self.call("/api/config", {"ai": "", "url": "javascript:alert(1)"})[0], 400)
         self.assertEqual(self.call("/api/config", {"ai": "", "model": "a b;rm"})[0], 400)
         self.assertEqual(self.call("/api/config", {"ai": "ollama", "model": "qwen2.5-coder:1.5b"})[0], 200)
@@ -382,6 +507,19 @@ class TestHTTP(Workspace):
         r = app.check("#eval 1 + 1\ntheorem t : 2 + 2 = 4 := rfl\n", "")
         self.assertTrue(r["ok"], r)
         self.assertTrue(any(m["text"].strip() == "2" for m in r["messages"]))
+
+
+class TestPartial(unittest.TestCase):
+    def test_partial_sem_servidor(self):
+        r = app.partial_state("arquivo_inexistente.lean")
+        self.assertEqual(r["busy"], [])
+        self.assertIsNone(r["messages"])
+
+    def test_mensagens_lsp_filtram_cabecalho(self):
+        dg = [{"range": {"start": {"line": 0, "character": 0}, "end": {"line": 0, "character": 1}}, "severity": 2, "message": "no cabeçalho"},
+              {"range": {"start": {"line": 3, "character": 2}, "end": {"line": 3, "character": 5}}, "severity": 1, "message": "erro"}]
+        m = app._lsp_messages(dg, 1)
+        self.assertEqual([x["line"] for x in m], [3])
 
 
 if __name__ == "__main__":

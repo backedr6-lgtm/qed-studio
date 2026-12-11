@@ -10,12 +10,14 @@
 
 **Portátil:** extraia o `.zip` inteiro numa pasta sua e abra `QED Studio.exe`. Se o antivírus bloquear o `.exe`, use `Iniciar (alternativo).bat`.
 
-**Requisitos:** Windows 10 ou 11 com Edge (já incluso) ou Chrome. Para a Mathlib, Git for Windows: `winget install Git.Git`.
+**Requisitos:** Windows 10 ou 11. O programa abre numa janela própria usando o motor WebView2, que já vem no Windows 11 (no Windows 10, se faltar, ele abre na janela do Edge). Para a Mathlib, Git for Windows: `winget install Git.Git`.
+
+**Antes de instalar a Mathlib no Windows:** no 🩺 Check-up, use **🛡 Acelerar**. O Windows pede confirmação de administrador e o Defender deixa de examinar só as pastas do Lean, da Mathlib e do QED Studio. Sem isso, o exame de cada arquivo pode dobrar o tempo da instalação.
 
 ## Linux (Debian/Ubuntu)
     sudo apt install ./qed-studio_<versão>_all.deb
     qed-studio
-Dependência: `python3`. Recomendados: `git`, `curl`, `zstd` e, para janela própria, `python3-gi`, `gir1.2-gtk-3.0` e `gir1.2-webkit2-4.1`. Sem eles o app abre no navegador.
+Dependências: `python3` e, para a janela própria, `python3-gi`, `gir1.2-gtk-3.0` e `gir1.2-webkit2-4.1` (o `apt` instala tudo junto). Recomendados: `git`, `curl`, `zstd`. Instale com `sudo apt install ./arquivo.deb`: abrir o `.deb` com dois cliques ou usar `dpkg -i` pode deixar de fora as dependências.
 
 ## Qualquer sistema (a partir do código)
     python3 lean_app.py

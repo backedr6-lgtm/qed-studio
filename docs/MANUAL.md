@@ -14,7 +14,7 @@ abre numa janela própria e usa o Lean de verdade para conferir cada linha que v
 ## 2. A tela
 | Área | Para que serve |
 |---|---|
-| Barra do topo | Nome, versão, abas de modo (**Editor**, **Aventura**, **Estúdio**), comandos (Ctrl+K), tema e modo projetor |
+| Barra do topo | Nome, versão, abas de modo (**Editor**, **Aventura**, **Sala**), comandos (Ctrl+K), tema e modo projetor |
 | Coluna de ferramentas | Arquivos, Táticas, Símbolos, Exemplos, Problemas, Debug |
 | Editor | Onde você escreve Lean. A verificação roda enquanto você digita |
 | Painel de objetivo | Mostra o estado da prova (hipóteses e meta `⊢`) no cursor, com **Antes → Depois** |
@@ -29,6 +29,15 @@ abre numa janela própria e usa o Lean de verdade para conferir cada linha que v
 - **Problemas:** lista erros e avisos com explicação em português. Há exportação para CSV.
 - **Arquivos:** crie, renomeie e apague na barra lateral. Itens apagados vão para a lixeira e podem ser restaurados.
   Alguns arquivos e pastas essenciais do programa são protegidos e não podem ser alterados.
+
+### Velocidade da verificação
+O QED Studio usa o mesmo mecanismo do editor online do Lean (live.lean-lang.org): um servidor Lean que fica aberto e só
+refaz o trecho que mudou. Diferente do site, tudo roda no seu computador, sem enviar nada pela rede.
+- A verificação automática dispara cerca de 250 ms depois que você para de digitar. Edições comuns levam de 30 a 250 ms.
+- Em arquivos que demoram, os erros aparecem na hora, conforme o Lean os encontra, e uma barra laranja ao lado do número mostra as linhas que ainda estão sendo verificadas.
+- A primeira verificação do dia carrega o Mathlib; por isso o programa aquece o Lean logo ao abrir.
+- Cada arquivo aberto usa um processo do Lean (e memória). Feche abas que não está usando; o programa mantém até 4 e libera os ociosos.
+- Arquivos longos ficam mais rápidos se você dividir em arquivos menores ou usar `-- sem-mathlib` quando não precisa do Mathlib.
 
 ## 4. Atalhos de teclado
 | Atalho | Ação |
