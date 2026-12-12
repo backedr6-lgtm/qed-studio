@@ -15,14 +15,13 @@ uma por nível:
 **Jeito 1 — copiar os arquivos.** Copie os `.json` para `%USERPROFILE%\lean-projetos\trilhas\` e reabra o
 QED Studio. As trilhas aparecem no modo **Aventura**.
 
-**Jeito 2 — sem copiar.** No QED Studio, abra o **Estúdio**, vá em *Receber trilha do professor*, cole uma linha
-`QEDTRACK:…` de [`QEDTRACK_codigos.txt`](QEDTRACK_codigos.txt) e clique em *Importar trilha*.
+**Jeito 2 — sem copiar.** No QED Studio, clique em **Aventura → Importar / Código** (ou **Sala → Aluno → Sem rede**), cole uma linha
+`QEDTRACK:…` de [`QEDTRACK_codigos.txt`](QEDTRACK_codigos.txt) no campo *1 · Receber a trilha* e clique em *Importar trilha*.
 
 Deixe o **Mathlib automático** ligado (as missões não têm `import`).
 
 ## Aviso
 
-As soluções vêm do Gabarito do livro e as missões estão marcadas como *não validadas* até serem conferidas
-no Lean real. Se encontrar um erro, abra uma *issue* com o número do exercício e a mensagem do Lean.
+As soluções vêm do Gabarito do livro e foram conferidas no Lean 4 com a Mathlib de dezembro de 2026 (arquivo `LivroCompleto.lean`). Se encontrar um erro, abra uma *issue* com o número do exercício e a mensagem do Lean.
 
 Aplicativo: <https://github.com/backedr6-lgtm/qed-studio/releases/tag/qed-studio>
